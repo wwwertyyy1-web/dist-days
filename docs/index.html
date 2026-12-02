@@ -6,8 +6,8 @@
 <title>美股大盤進出策略</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212.2%22%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%224.6%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.3%2C11.6%20C20.1%2C9.5%2018.3%2C8.3%2016%2C8.3%20C13.5%2C8.3%2011.9%2C9.6%2011.9%2C11.5%20C11.9%2C13.2%2013.3%2C14%2016%2C14.85%20C18.7%2C15.7%2020.1%2C16.65%2020.1%2C18.55%20C20.1%2C20.6%2018.2%2C21.9%2016%2C21.9%20C13.6%2C21.9%2011.8%2C20.55%2011.7%2C18.5%22%2F%3E%3Cpath%20d%3D%22M16%2C6.6%20V25.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--fed-hike:rgba(214,150,50,.20);--fed-cut:rgba(70,130,190,.18);--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--fed-hike:rgba(214,150,50,.26);--fed-cut:rgba(80,160,220,.24);--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de}}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--fed-hike:rgba(214,150,50,.20);--fed-cut:rgba(70,130,190,.18);--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--fed-hike:rgba(214,150,50,.26);--fed-cut:rgba(80,160,220,.24);--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
@@ -80,6 +80,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <span><b style="color:#ffbf00">▼</b> 出場（本指數頭部確立）</span>
     <span><i style="background:var(--stall)"></i>MA20</span>
     <span><i style="background:var(--ftd)"></i>MA50</span>
+    <span><i style="background:var(--ma200)"></i>200 日均線（紫）</span>
     <span><i class="k k-bear-up"></i>熊市漲K（灰）／<i class="k k-bear-down"></i>熊市跌K（黑；標普前一日收盤低於 200 日均線）</span>
     <span><i class="band" style="background:var(--fed-hike)"></i>底色：橙＝聯準會升息循環（第一次升息至第一次降息前）</span>
     <span><i class="band" style="background:var(--fed-cut)"></i>藍＝降息循環（第一次降息至第一次升息前）</span>
@@ -308,7 +309,7 @@ const FIELDS = [
 ];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const RALLY_COLOR = "#d6338a";  // 反彈第一天標記顏色
-let ALL, current, chart, candle, candleBear, vol, ma20S, ma50S, fedBg;
+let ALL, current, chart, candle, candleBear, vol, ma20S, ma50S, ma200S, fedBg;
 let SP_BEAR=null, SP_BEAR_BY_T=null, SP_SMA200_PRIOR=null;
 // 熊市：判斷第 i 天時只用標普前一日收盤 vs 前 200 個交易日收盤的簡單平均（closes[i-200 .. i-1]），不含當天、不用未來資料。資料自 2006 年起，2007 年回測起點已有足夠暖機。
 function ensureBear(){
@@ -415,7 +416,7 @@ function analyze(rows){
   const newAtt=t=>{ if(cur) cur.atts.push(t); return {d1:t,low:Math.min(rows[t].l,rows[t-1].l)}; };  // 反彈第一天（每次重新起算都記下來）
   const pmax=[]; { let m=-Infinity; rows.forEach((r,i)=>{pmax[i]=m; m=Math.max(m,r.c);}); }
   const sma=len=>rows.map((_,i)=>{ if(i<len-1) return null; let s=0; for(let k=i-len+1;k<=i;k++) s+=rows[k].c; return s/len; });
-  res.ma20=sma(20); res.ma50=sma(50);
+  res.ma20=sma(20); res.ma50=sma(50); res.ma200=sma(200);
   const sig=t=>{
     const c=[];
     if(P.topMode!=="cross" && t>=P.expire && cnt(t)>=P.distN && cnt(t-1)<P.distN && (!P.below50 || res.ma50[t]===null || rows[t].c<res.ma50[t])) c.push("出貨日");
@@ -477,6 +478,8 @@ function render(){
   }));
   ma20S.setData(shown.map((r,k)=>({time:r.t,value:a.ma20[off+k]})).filter(x=>x.value!==null));
   ma50S.setData(shown.map((r,k)=>({time:r.t,value:a.ma50[off+k]})).filter(x=>x.value!==null));
+  ma200S.setData(shown.map((r,k)=>({time:r.t,value:a.ma200[off+k]})).filter(x=>x.value!==null));
+  ma200S.applyOptions({color:css("--ma200")});
   const m = [];
   a.dist.filter(d=>d.i>=off).forEach(d=>m.push({time:rows[d.i].t,position:"aboveBar",shape:"arrowDown",
     color:d.active?css("--dist"):css("--gone"),text:d.active?"D":""}));
@@ -1280,6 +1283,7 @@ function build(){
   candleBear = chart.addCandlestickSeries({...bearCandleColors(),lastValueVisible:false,priceLineVisible:false});
   ma20S = chart.addLineSeries({color:css("--stall"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
   ma50S = chart.addLineSeries({color:css("--ftd"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  ma200S = chart.addLineSeries({color:css("--ma200"),lineWidth:2,priceLineVisible:false,lastValueVisible:false});
   vol = chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"vol"});
   vol.priceScale().applyOptions({scaleMargins:{top:0.8,bottom:0}});
 }
