@@ -47,7 +47,7 @@ h2{font-size:16px;margin:22px 0 8px}
 .hint{color:var(--mute);font-size:13px;margin:-4px 0 8px}
 #note{color:var(--up);font-size:13px;margin-bottom:10px}
 #rstate,#lstate{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.65}
-#rstate .rally,#lstate .rally{font-size:15px;font-weight:500;margin-top:2px}
+#rstate .rally,#lstate .rally,#status .rally{font-size:15px;font-weight:500;margin-top:4px;line-height:1.55;white-space:normal}
 </style>
 </head>
 <body>
@@ -421,12 +421,16 @@ function render(){
       box.innerHTML=`目前狀態（本指數策略）：${lab}，<b style="color:var(--up)">持有中</b>${protTxt}`;
     } else if(st.scanOn){
       const sp=lastOf(["stop"]);
+      const fastHint=st.att?nextFtdCond(rows, st.att.d1, {mode:"fast", windowLo:2, ftdGain:P.ftdGain, ftdAth:P.ftdAth, low:st.att.low}):"";
       box.innerHTML=`目前狀態（本指數策略）：${sp?rows[sp.i].t+" 停損，":""}<b style="color:var(--down)">空手</b>` +
-        (st.att ? `；${rows[st.att.d1].t} 反彈第一天，目前第 ${rows.length-st.att.d1} 天，等待快速買回` : "；等待反彈第一天後快速買回");
+        (st.att ? `；${rows[st.att.d1].t} 反彈第一天，目前第 ${rows.length-st.att.d1} 天，等待快速買回` : "；等待反彈第一天後快速買回") +
+        (fastHint?`<div class="rally">${fastHint}</div>`:"");
     } else {
       const ex=lastOf(["exit","revert"]);
+      const offHint=a.att!==null?nextFtdCond(rows, a.att, {mode:"official", windowLo:4, ftdMax:P.ftdMax, ftdGain:P.ftdGain, ftdAth:P.ftdAth}):"";
       box.innerHTML=`目前狀態（本指數策略）：${ex?rows[ex.i].t+" 頭部確立後空手，":""}<b style="color:var(--down)">空手</b>` +
-        (a.att!==null ? `；${rows[a.att].t} 反彈第一天，目前第 ${rows.length-a.att} 天，觀察中（第 4 到 ${P.ftdMax} 天可能出現漲勢確立）` : "；等待官方漲勢確立");
+        (a.att!==null ? `；${rows[a.att].t} 反彈第一天，目前第 ${rows.length-a.att} 天，觀察中（第 4 到 ${P.ftdMax} 天可能出現漲勢確立）` : "；等待官方漲勢確立") +
+        (offHint?`<div class="rally">${offHint}</div>`:"");
     } }
   const fmt=x=>(x>=0?"+":"")+x.toFixed(2)+"%";
   { const b0=baseIdx(rows), last=rows[rows.length-1], yA=document.getElementById("ytdA"), yB=document.getElementById("ytdB"), BL=baseLabel(rows);
@@ -599,6 +603,34 @@ function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false)
   let pk=0, dd=0; vals.forEach(x=>{pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1);});
   return {vals, log, ret:(vals.at(-1)-1)*100, dd:dd*100, sw, stopN, state:st, L, nq, scanOn, att, lastStopPx};
 }
+function nextFtdCond(rows, d1, opts){
+  if(d1==null || !rows || !rows.length) return "";
+  const n=rows.length, lo=opts.windowLo||4, hi=opts.ftdMax||P.ftdMax||15;
+  const k=n-d1, kNext=k+1;
+  const isFast=opts.mode==="fast";
+  if(!isFast){
+    if(k>=hi) return "";
+    if(kNext<lo) return `下一個交易日還是第 ${kNext} 天，從第 ${lo} 天起才可能確立。`;
+  }else{
+    if(kNext<lo) return `下一個交易日還是第 ${kNext} 天，從第 ${lo} 天起才可能快速買回。`;
+  }
+  const last=rows[n-1], gain=opts.ftdGain;
+  if(gain==null || last.v==null) return "";
+  const thresh=last.c*(1+gain/100);
+  let ath=-Infinity; for(let i=0;i<n;i++) ath=Math.max(ath, rows[i].c);
+  const low=(opts.low!=null)?opts.low:Math.min(rows[d1].l, rows[d1-1].l);
+  const gainTxt=String(gain);
+  const verb=isFast?"快速買回":"確立";
+  let s=`下一個交易日要${verb}，需同時符合：收盤在 ${thresh.toFixed(2)} 以上（比前一天收盤 ${last.c.toFixed(2)} 漲 ${gainTxt}%）`;
+  if(opts.ftdAth!==false && P.ftdAth) s+=`，或收盤創歷史新高（${ath.toFixed(2)} 以上）`;
+  s+=`；成交量大於前一天的 ${(last.v/1e8).toFixed(2)} 億股；盤中沒有跌破反彈低點 ${low.toFixed(2)}（跌破的話，反彈重新起算）。`;
+  if(opts.noChasePx!=null) s+=`另外，快速買回當天那斯達克收盤不得高于 ${opts.noChasePx.toFixed(2)}（官方確立不受此限）。`;
+  return s;
+}
+function withFtdCond(text, rows, d1, opts){
+  const hint=nextFtdCond(rows, d1, opts);
+  return hint?text+"。"+hint:text;
+}
 function rallyLine(rows, d1, opts){
   const n=rows.length, lo=opts.windowLo||4, hi=opts.ftdMax||15;
   if(d1==null){
@@ -606,19 +638,20 @@ function rallyLine(rows, d1, opts){
       : `等待反彈第一天（第 ${lo} 到 ${hi} 天可能出現漲勢確立）`;
   }
   const k=n-d1, t=rows[d1].t;
+  let text;
   if(opts.mode==="fast"){
-    if(k<lo) return `${t} 反彈第一天，目前第 ${k} 天，還要再 ${lo-k} 天（從第 ${lo} 天起）才可能快速買回`;
-    return `${t} 反彈第一天，目前第 ${k} 天，從第 ${lo} 天起即可能快速買回`;
-  }
-  if(k<lo) return `${t} 反彈第一天，目前第 ${k} 天，觀察中（第 ${lo} 到 ${hi} 天可能出現漲勢確立，還要再 ${lo-k} 天進入窗口）`;
-  if(k<hi) return `${t} 反彈第一天，目前第 ${k} 天，觀察中（第 ${lo} 到 ${hi} 天可能出現漲勢確立，窗口內還有 ${hi-k} 天）`;
-  if(k===hi) return `${t} 反彈第一天，目前第 ${k} 天，觀察中（第 ${lo} 到 ${hi} 天可能出現漲勢確立，今天是窗口最後一天）`;
-  return `${t} 反彈第一天，目前第 ${k} 天，已超過第 ${hi} 天，等待重新起算反彈第一天`;
+    text = k<lo ? `${t} 反彈第一天，目前第 ${k} 天，還要再 ${lo-k} 天（從第 ${lo} 天起）才可能快速買回`
+      : `${t} 反彈第一天，目前第 ${k} 天，從第 ${lo} 天起即可能快速買回`;
+  }else if(k<lo) text=`${t} 反彈第一天，目前第 ${k} 天，觀察中（第 ${lo} 到 ${hi} 天可能出現漲勢確立，還要再 ${lo-k} 天進入窗口）`;
+  else if(k<hi) text=`${t} 反彈第一天，目前第 ${k} 天，觀察中（第 ${lo} 到 ${hi} 天可能出現漲勢確立，窗口內還有 ${hi-k} 天）`;
+  else if(k===hi) text=`${t} 反彈第一天，目前第 ${k} 天，觀察中（第 ${lo} 到 ${hi} 天可能出現漲勢確立，今天是窗口最後一天）`;
+  else text=`${t} 反彈第一天，目前第 ${k} 天，已超過第 ${hi} 天，等待重新起算反彈第一天`;
+  return withFtdCond(text, rows, d1, opts);
 }
-function officialWait(off, rows){
+function officialWait(off, rows, ftdGain){
   if(!off || !off.inCorr) return null;
   if(off.att==null) return `頭部確立於 ${off.topT}，等待反彈第一天（第 4 到 ${off.ftdMax} 天可能出現漲勢確立）`;
-  return rallyLine(rows, off.att, {mode:"official", ftdMax:off.ftdMax, windowLo:4});
+  return rallyLine(rows, off.att, {mode:"official", ftdMax:off.ftdMax, windowLo:4, ftdGain});
 }
 function bestEntryReminder(res){
   const sp=ALL.data["S&P 500"], nq=ALL.data["Nasdaq"];
@@ -630,25 +663,27 @@ function bestEntryReminder(res){
     return parts;
   }
   if(cash || inS){
-    const w=officialWait(E.spOff, sp);
+    const w=officialWait(E.spOff, sp, FTD_DEFAULT["S&P 500"]);
     if(w) parts.push("標普買入指標（官方漲勢確立）："+w);
     else if(cash) parts.push("標普買入指標（官方漲勢確立）：目前沒有進行中的修正，等待下一次頭部後的漲勢確立");
   }
   if(inS){
-    const w=officialWait(E.nqOff, nq);
+    const w=officialWait(E.nqOff, nq, FTD_DEFAULT["Nasdaq"]);
     if(w) parts.push("那斯達克買入指標（官方漲勢確立）："+w);
     else parts.push("那斯達克買入指標（官方漲勢確立）：目前沒有進行中的修正，等待頭部後的漲勢確立");
   }
   if(cash && res.scanOn){
     const d1=res.att?res.att.d1:null;
-    const w=rallyLine(sp, d1, {mode:"fast", windowLo:2});
-    const extra=res.lastStopPx!=null?"（停損後不追高：快速買回當天那斯達克收盤不得高于停損價；官方確立仍可買回）":"";
-    parts.push("標普買入指標（停損後快速買回）："+w+extra);
+    const w=rallyLine(sp, d1, {mode:"fast", windowLo:2, ftdGain:FTD_DEFAULT["S&P 500"], noChasePx:res.lastStopPx});
+    parts.push("標普買入指標（停損後快速買回）："+w);
   }
   return parts;
 }
 function rallyHtml(parts){
-  return parts.map(p=>`<div class="rally">${p}</div>`).join("");
+  return parts.flatMap(p=>{
+    const i=p.indexOf("。下一個交易日");
+    return i>=0 ? [p.slice(0,i), p.slice(i+1)] : [p];
+  }).map(x=>`<div class="rally">${x}</div>`).join("");
 }
 let STRAT_CACHE=null;
 function entryText(x){
