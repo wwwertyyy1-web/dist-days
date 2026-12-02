@@ -983,7 +983,7 @@ function renderRot(){
   const spTrTot=(eqSp.at(-1)/eqSp[bF]-1)*100;
   const nqBase=Math.max(fullIdx(nqIdxSt.rows),0);
   const nqTrTot=(eqNq.at(-1)/eqNq[nqBase]-1)*100;
-  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。最右欄「牛2熊1」與最佳策略同一套進出：持有那斯達克時，牛市進場用 2 倍並維持到出場（即使後來轉熊也不降倍）；熊市進場用 1 倍，若標普當日收盤回到 200 日均線之上，當天改為 2 倍。2 倍算法與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。持有標普或空手（BOXX）一律 1 倍。該年最高報酬的欄位以半透明黃星標示（含「牛2熊1」與「最佳策略 2 倍」，並列時一併標示）。";
+  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。最右欄「牛2熊1」與最佳策略同一套進出：持有那斯達克時，牛市進場用 2 倍並維持到出場（即使後來轉熊也不降倍）；熊市進場用 1 倍，若標普當日收盤回到 200 日均線之上，隔日改為 2 倍。2 倍算法與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。持有標普或空手（BOXX）一律 1 倍。該年最高報酬的欄位以半透明黃星標示（含「牛2熊1」與「最佳策略 2 倍」，並列時一併標示）。";
   const yKeys=["spHold","nqHold","spTr","nqTr","one","two","b21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1005,7 +1005,7 @@ let LEV2_CACHE={};
 let B21_CACHE={};
 // 牛2熊1：與最佳策略同一套進出。只在持有那斯達克時加槓桿（標普、BOXX 一律 1 倍），2 倍模型與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。
 // 進場日（訊號當天收盤）若標普當日收盤在 200 日均線（含當天）之上，從隔日起用 2 倍，維持到這筆出場，即使後來轉熊也不降回 1 倍。
-// 若進場日在均線之下，從隔日起用 1 倍；之後若某日標普當日收盤回到均線之上，當日起改為 2 倍（熊轉牛）。
+// 若進場日在均線之下，從隔日起用 1 倍；之後若某日標普當日收盤回到均線之上，隔日起改為 2 倍（熊轉牛；站上當天仍用 1 倍，因為倍數在收盤後才確定）。
 function bull2bear1(base){
   if(B21_CACHE[base]) return B21_CACHE[base];
   const one=rotation(base,false,true,true,true);
@@ -1017,9 +1017,6 @@ function bull2bear1(base){
   let w=1, st="init", L=1, upg=0;
   const upgrades=[];
   for(let i=base+1;i<n;i++){
-    if(st==="N" && L===1 && !isSpBearAt(i)){
-      L=2; upg++; upgrades.push({i,t:sp[i].t});
-    }
     const rn=nq[i]/nq[i-1]-1, rs=sp[i].c/sp[i-1].c-1, rc=cashRet(i,boxx,bil,irx,sp);
     let rDay;
     if(st==="N") rDay=(L>1)?(2*rn-LEV2_FEE_DAILY):rn;
@@ -1032,6 +1029,8 @@ function bull2bear1(base){
       if(e.act==="nq"){ st="N"; L=isSpBearAt(i)?1:2; }
       else if(e.act==="sp"){ st="S"; L=1; }
       else if(e.act==="cash"||e.act==="stop"){ st="cash"; L=1; }
+    }else if(st==="N" && L===1 && !isSpBearAt(i)){
+      L=2; upg++; upgrades.push({i,t:sp[i].t});
     }
   }
   let pk=0, dd=0; vals.forEach(x=>{ pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); });
