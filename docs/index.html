@@ -942,7 +942,7 @@ function renderRot(){
   document.getElementById("rsumA").innerHTML=`<b style="color:var(--stop-line)">最佳策略 1 倍</b>：${BL} 至今 ${col(best25.ret)}（最大回撤 ${best25.dd.toFixed(2)}%），${FL} ${col(best5.ret)}（最大回撤 ${best5.dd.toFixed(2)}%），切換 ${best25.sw} 次（停損 ${best25.stopN} 次）／ ${best5.sw} 次（停損 ${best5.stopN} 次）`;
   document.getElementById("rsumB").innerHTML=[
     R.lev2?line(`最佳策略 兩倍模式（停利 ${R.tp}%）`,best2_25,best2_5)+`，切換 ${best2_25.sw} 次（停損 ${best2_25.stopN} 次）／ ${best2_5.sw} 次（停損 ${best2_5.stopN} 次）`:"",
-    line("牛2熊1",bull2bear1(b25),b21Y)+`，熊轉牛改 2 倍 ${bull2bear1(b25).upg} 次／ ${b21Y.upg} 次`,
+    line("牛2熊1",bull2bear1(b25),b21Y)+`，牛市跟最佳2倍槓桿策略、熊市跟最佳策略 1 倍；要連續 3 天收盤低於 200 日均線才改跟 1 倍，收盤一回到均線之上就改回 2 倍，均在收盤後隔日生效，牛熊切換 ${bull2bear1(b25).nSwitch} 次／ ${b21Y.nSwitch} 次`,
     line("單純持有 S&P 500",hs25,hs5), line("單純持有 Nasdaq",hn25,hn5),
     `<span style="color:var(--mute)">圖從 ${sp[pF].t} 開始畫，所有曲線皆以 ${sp[bF].t} 收盤為 100；${FL}以 ${sp[bF].t} 收盤為基準${pF>bF?"（之前的資料只用來算均線與訊號）":""}；${BL} 至今以 ${sp[b25].t} 收盤為基準，策略從起算日起手 100% S&P 500，直到第一個訊號</span>`
   ].filter(Boolean).join("<br>");
@@ -983,7 +983,7 @@ function renderRot(){
   const spTrTot=(eqSp.at(-1)/eqSp[bF]-1)*100;
   const nqBase=Math.max(fullIdx(nqIdxSt.rows),0);
   const nqTrTot=(eqNq.at(-1)/eqNq[nqBase]-1)*100;
-  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。最右欄「牛2熊1」與最佳策略同一套進出：持有那斯達克時，牛市進場用 2 倍並維持到出場（即使後來轉熊也不降倍）；熊市進場用 1 倍，若標普當日收盤回到 200 日均線之上，隔日改為 2 倍。2 倍算法與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。持有標普或空手（BOXX）一律 1 倍。該年最高報酬的欄位以半透明黃星標示（含「牛2熊1」與「最佳策略 2 倍」，並列時一併標示）。";
+  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。最右欄「牛2熊1」：標普當日收盤高於其 200 日均線（含當天）時，隔日起報酬與「最佳2倍槓桿策略」相同（2×那斯達克日報酬 − 年費 0.95%，沒有停利，空手同樣持有 BOXX）；要連續 3 個交易日收盤低於均線，隔日起才改跟「最佳策略」1 倍；收盤一回到均線之上，隔日起就改回 2 倍。只有 1、2 天的跌破不切換。牛熊在收盤後才確定，當天報酬仍用前一天的判斷。兩套策略進出相同，只差在持有那斯達克時要不要加槓桿。該年最高報酬的欄位以半透明黃星標示（含「牛2熊1」與「最佳策略 2 倍」，並列時一併標示）。";
   const yKeys=["spHold","nqHold","spTr","nqTr","one","two","b21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1003,38 +1003,69 @@ function renderRot(){
 const LEV2_FEE_ANNUAL=0.0095, LEV2_FEE_DAILY=LEV2_FEE_ANNUAL/252;
 let LEV2_CACHE={};
 let B21_CACHE={};
-// 牛2熊1：與最佳策略同一套進出。只在持有那斯達克時加槓桿（標普、BOXX 一律 1 倍），2 倍模型與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。
-// 進場日（訊號當天收盤）若標普當日收盤在 200 日均線（含當天）之上，從隔日起用 2 倍，維持到這筆出場，即使後來轉熊也不降回 1 倍。
-// 若進場日在均線之下，從隔日起用 1 倍；之後若某日標普當日收盤回到均線之上，隔日起改為 2 倍（熊轉牛；站上當天仍用 1 倍，因為倍數在收盤後才確定）。
+const B21_CONFIRM_DAYS=3;
+// 牛2熊1：牛市日的報酬跟「最佳2倍槓桿策略」相同，熊市日的報酬跟「最佳策略」1 倍相同。
+// 要連續 3 個交易日收盤低於標普 200 日均線（含當天），隔日起才改跟 1 倍；收盤一回到均線之上，隔日起就改回 2 倍。1、2 天的跌破不切換。
+// 牛熊在收盤後才確定，第 i 天的報酬用第 i-1 天收盤後的判斷，沒有用到當天還沒出來的收盤。
+// 兩套策略進出相同（同一組最佳策略訊號），只差在持有那斯達克時 2 倍模型會不會改持 QLD。若切換時部位不同，隔日起改跟另一套策略走。
+function isConfirmedBearInit(i, N){
+  if(N<=1) return isSpBearAt(i);
+  if(i-N+1<0) return false;
+  for(let k=0;k<N;k++) if(!isSpBearAt(i-k)) return false;
+  return true;
+}
 function bull2bear1(base){
   if(B21_CACHE[base]) return B21_CACHE[base];
   const one=rotation(base,false,true,true,true);
-  const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length;
+  const two=lev2Overlay(base);
+  const sp=ALL.data["S&P 500"], n=sp.length, N=B21_CONFIRM_DAYS;
   ensureBear();
-  const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
   const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
   const vals=[1];
-  let w=1, st="init", L=1, upg=0;
-  const upgrades=[];
+  let w=1, st="init";
+  let bear=isConfirmedBearInit(base, N);
+  let useTwo=!bear;
+  let nSwitch=0, nLevDiff=0, nPosDiff=0;
+  const switches=[];
+  const nameOf=(stNow, i, asTwo)=>{
+    if(stNow==="cash") return "BOXX";
+    if(stNow==="S"||stNow==="init") return "S&P 500";
+    return (asTwo && two.mask[i])?"QLD":"QQQ";
+  };
   for(let i=base+1;i<n;i++){
-    const rn=nq[i]/nq[i-1]-1, rs=sp[i].c/sp[i-1].c-1, rc=cashRet(i,boxx,bil,irx,sp);
-    let rDay;
-    if(st==="N") rDay=(L>1)?(2*rn-LEV2_FEE_DAILY):rn;
-    else if(st==="S"||st==="init") rDay=rs;
-    else rDay=rc;
-    w*=(1+rDay);
+    const rOne=one.vals[i-base]/one.vals[i-base-1]-1;
+    const rTwo=two.vals[i-base]/two.vals[i-base-1]-1;
+    w*=(1+(useTwo?rTwo:rOne));
     vals.push(w);
     const e=byI[i];
     if(e){
-      if(e.act==="nq"){ st="N"; L=isSpBearAt(i)?1:2; }
-      else if(e.act==="sp"){ st="S"; L=1; }
-      else if(e.act==="cash"||e.act==="stop"){ st="cash"; L=1; }
-    }else if(st==="N" && L===1 && !isSpBearAt(i)){
-      L=2; upg++; upgrades.push({i,t:sp[i].t});
+      if(e.act==="nq") st="N";
+      else if(e.act==="sp") st="S";
+      else if(e.act==="cash"||e.act==="stop") st="cash";
     }
+    let nextBear=bear;
+    if(!bear){
+      let ok=i-N+1>=0;
+      if(ok) for(let k=0;k<N;k++) if(!isSpBearAt(i-k)) ok=false;
+      if(ok) nextBear=true;
+    }else{
+      if(!isSpBearAt(i)) nextBear=false;
+    }
+    const nextTwo=!nextBear;
+    if(nextTwo!==useTwo){
+      const p1=nameOf(st,i,false), p2=nameOf(st,i,true);
+      const cashVsHold=(p1==="BOXX")!==(p2==="BOXX") || ((p1==="S&P 500"||p1==="BOXX")!==(p2==="S&P 500"||p2==="BOXX") && p1!==p2 && !((p1==="QQQ"||p1==="QLD")&&(p2==="QQQ"||p2==="QLD")));
+      const levDiff=p1!==p2;
+      if(levDiff) nLevDiff++;
+      if(cashVsHold) nPosDiff++;
+      nSwitch++;
+      switches.push({i,t:sp[i].t, toTwo:nextTwo, p1, p2});
+      useTwo=nextTwo;
+    }
+    bear=nextBear;
   }
   let pk=0, dd=0; vals.forEach(x=>{ pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); });
-  return B21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, upg, upgrades, one};
+  return B21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, nSwitch, nLevDiff, nPosDiff, switches, one, two, confirmDays:N};
 }
 
 function smaArr(arr,w){
