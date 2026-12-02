@@ -81,7 +81,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <span><i style="background:var(--stall)"></i>MA20</span>
     <span><i style="background:var(--ftd)"></i>MA50</span>
     <span><i style="background:var(--ma200)"></i>200 日均線（紫）</span>
-    <span><i class="k k-bear-up"></i>熊市漲K（灰）／<i class="k k-bear-down"></i>熊市跌K（黑；標普前一日收盤低於 200 日均線）</span>
+    <span><i class="k k-bear-up"></i>熊市漲K（灰）／<i class="k k-bear-down"></i>熊市跌K（黑；標普當日收盤低於 200 日均線）</span>
     <span><i class="band" style="background:var(--fed-hike)"></i>底色：橙＝聯準會升息循環（第一次升息至第一次降息前）</span>
     <span><i class="band" style="background:var(--fed-cut)"></i>藍＝降息循環（第一次降息至第一次升息前）</span>
   </div>
@@ -89,7 +89,7 @@ h2{font-size:16px;margin:22px 0 8px}
   <h2>頭部確立與漲勢確立</h2>
   <div id="ytd" style="font-size:14px;margin:-2px 0 8px">自 <input type="date" class="baseDate" value="2025-01-01" aria-label="累計漲跌起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><span id="ytdA"></span><div id="ytdB"></div></div>
   <div class="hint">頭部確立：有效出貨日（漲勢確立後重新計算）升到 6 個的那一天，收盤在 MA50 之下，或 MA20 向下穿過 MA50（死亡交叉）。條件依指數不同：S&amp;P 500 只看出貨日，Nasdaq 出貨日和死亡交叉都看；切換分頁會套用該指數的設定。漲勢確立：頭部確立後，反彈第 1 天（收高）起算的第 4 到第 15 天，出現大漲（或收盤創歷史新高），且量比前一天增加。最後一欄是從漲勢確立日算到下一個頭部確立日的漲跌。</div>
-  <div class="hint">本分頁是這個指數自己的進出策略，和「最佳策略」分頁的輪動策略分開。進場看本指數的漲勢確立；出場看本指數的頭部確立。持股期間若收盤低於進場日收盤 2%，當天收盤停損；收盤高於進場日收盤後，停損取消。停損後先等第一根收高，從第二天起，量比前一天大，且本指數漲幅達到該指數的漲勢確立門檻（S&amp;P 500 預設 0.8%，Nasdaq 預設 1.25%）或收盤創新高，就快速買回。等待期間如果先出現頭部確立，改等官方第 4 到 15 天的漲勢確立。空手期間改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替），與最佳策略相同。</div>
+  <div class="hint">本分頁是這個指數自己的進出策略，和「最佳策略」分頁的輪動策略分開。進場看本指數的漲勢確立；出場看本指數的頭部確立。持股期間若收盤低於進場日收盤 2%，當天收盤停損；連續 2 天收盤高於進場日收盤後，這筆停損就取消。停損後先等第一根收高，從第二天起，量比前一天大，且本指數漲幅達到該指數的漲勢確立門檻（S&amp;P 500 預設 0.8%，Nasdaq 預設 1.25%）或收盤創新高，就快速買回。等待期間如果先出現頭部確立，改等官方第 4 到 15 天的漲勢確立。空手期間改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替），與最佳策略相同。</div>
   <div class="scroll"><table>
     <thead><tr><th>頭部確立日期</th><th>觸發條件</th><th>收盤</th><th>反彈第一天</th><th>漲勢確立日期</th><th>收盤</th><th>下一個頭部確立日</th><th>漲勢確立後漲跌</th></tr></thead>
     <tbody id="tops"></tbody>
@@ -119,7 +119,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <div class="params" id="rparams"></div>
     <h2>最佳策略結果</h2>
     <div id="rsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="最佳策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="rsumA" style="margin-top:4px"></div><div id="rsumB"></div></div>
-    <div class="hint">最佳策略（每次 100% 換到同一標的，皆於訊號當天收盤成交）：① S&amp;P 500 漲勢確立 → 換進 Nasdaq。② 持有 Nasdaq 時，Nasdaq 頭部確立 → 換成 S&amp;P 500。③ 持有 S&amp;P 500 時，Nasdaq 漲勢確立 → 換回 Nasdaq。④ S&amp;P 500 頭部確立 → 換成<span class="cashWord"> BOXX</span>，等下一次 S&amp;P 500 漲勢確立再換進 Nasdaq。⑤ 由漲勢確立換進 Nasdaq 後，若當日之後 Nasdaq 收盤低於確立日 Nasdaq 收盤超過 2%，當天收盤停損換成<span class="cashWord"> BOXX</span>；進場後只要 Nasdaq 收盤高於進場日（確立日）收盤後，這筆停損就取消；若因 Nasdaq 頭部換成 S&amp;P 500，停損也一併解除。⑥ 停損後快速買回：從停損隔日起，第一個 S&amp;P 500 收漲日當作反彈第 1 天（盤中跌破前低則重置），第 2 天起只要 S&amp;P 500 成交量大於前一天、且（漲幅 ≥ 0.8% 或收盤創歷史新高），並且當天 Nasdaq 收盤不高于停損當日收盤，就買回 Nasdaq；官方 S&amp;P 500 漲勢確立仍可買回，即使價位較高。等待期間即使出現 S&amp;P 500 頭部，仍繼續用快速買回規則，不必改等官方確立。若標普前一日收盤低於其 200 日均線，視為熊市，此期間不用快速買回，只等官方 S&amp;P 500 漲勢確立。兩指數訊號分別照各自分頁規則（S&amp;P 500 漲勢確立門檻 0.8%、只看出貨日；Nasdaq 門檻 1.25%、出貨日或死亡交叉）。同日順序：S&amp;P 500 頭部、2% 停損、S&amp;P 500 漲勢確立、Nasdaq 頭部、Nasdaq 漲勢確立。起手 100% S&amp;P 500，直到第一個訊號。兩倍模式：換進 Nasdaq 用兩倍，自進場起兩倍部位上漲達停利比例就換回一倍；S&amp;P 500 與現金部位一律一倍。</div>
+    <div class="hint">最佳策略（每次 100% 換到同一標的，皆於訊號當天收盤成交）：① S&amp;P 500 漲勢確立 → 換進 Nasdaq。② 持有 Nasdaq 時，Nasdaq 頭部確立 → 換成 S&amp;P 500。③ 持有 S&amp;P 500 時，Nasdaq 漲勢確立 → 換回 Nasdaq。④ S&amp;P 500 頭部確立 → 換成<span class="cashWord"> BOXX</span>，等下一次 S&amp;P 500 漲勢確立再換進 Nasdaq。⑤ 由漲勢確立換進 Nasdaq 後，若當日之後 Nasdaq 收盤低於確立日 Nasdaq 收盤超過 2%，當天收盤停損換成<span class="cashWord"> BOXX</span>；進場後要連續 2 天 Nasdaq 收盤高於進場日（確立日）收盤，這筆停損才取消；在那之前，只要收盤低於確立日 2% 就會停損；若因 Nasdaq 頭部換成 S&amp;P 500，停損也一併解除。⑥ 停損後快速買回：從停損隔日起，第一個 S&amp;P 500 收漲日當作反彈第 1 天（盤中跌破前低則重置），第 2 天起只要 S&amp;P 500 成交量大於前一天、且（漲幅 ≥ 0.8% 或收盤創歷史新高），並且當天 Nasdaq 收盤不高于停損當日收盤，就買回 Nasdaq；官方 S&amp;P 500 漲勢確立仍可買回，即使價位較高。等待期間即使出現 S&amp;P 500 頭部，仍繼續用快速買回規則，不必改等官方確立。若標普當日收盤低於其 200 日均線，視為熊市，此期間不用快速買回，只等官方 S&amp;P 500 漲勢確立。兩指數訊號分別照各自分頁規則（S&amp;P 500 漲勢確立門檻 0.8%、只看出貨日；Nasdaq 門檻 1.25%、出貨日或死亡交叉）。同日順序：S&amp;P 500 頭部、2% 停損、S&amp;P 500 漲勢確立、Nasdaq 頭部、Nasdaq 漲勢確立。起手 100% S&amp;P 500，直到第一個訊號。兩倍模式：換進 Nasdaq 用兩倍，自進場起兩倍部位上漲達停利比例就換回一倍；S&amp;P 500 與現金部位一律一倍。</div>
     <div class="hint">注意：不計手續費與指數股息。<span class="cashHint">現金部位改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替，用還原收盤把配息算進去）。</span>當日收盤停損在實務上須於收盤前幾分鐘確認跌幅才下單。兩倍是用 Nasdaq 每日漲跌乘以 2 模擬，實際兩倍 ETF（例如 QLD）追蹤 Nasdaq-100，還有費用與借貸成本。規則參考過歷史資料設計，有過度擬合的風險。</div>
     <div class="hint" id="rcashNote">2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替</div>
     <div class="hint" id="rtableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600"></div>
@@ -130,7 +130,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <h2>每年報酬</h2>
     <div class="hint" id="ryearCap"></div>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>標普進出</th><th>那斯達克進出</th><th>最佳策略</th><th>最佳策略 2 倍</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>標普進出</th><th>那斯達克進出</th><th>最佳策略</th><th>最佳策略 2 倍</th><th>牛2熊1</th></tr></thead>
       <tbody id="ryears"></tbody>
     </table></div>
   </div>
@@ -152,7 +152,7 @@ h2{font-size:16px;margin:22px 0 8px}
     </div>
     <h2>最佳2倍槓桿策略結果</h2>
     <div id="lsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="最佳2倍槓桿策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="lsumA" style="margin-top:4px"></div><div id="lsumB"></div></div>
-    <div class="hint">最佳2倍槓桿策略以「最佳策略」（停損後不追高，並含熊市判斷）為底：部位切換規則完全相同。只有在持有 Nasdaq 時，若前一日收盤已同時滿足 ① Nasdaq 收盤在 200 日均線之上、② 200 日均線近 20 個交易日上漲超過 1%、③ 14 日 RSI 不超過 65，隔日才改用 2 倍（QLD）。一旦開了 2 倍，維持到前一日收盤出現 ① 跌破 200 日線、② 200 日線近 20 日漲幅不再大於 1%，或 ③ RSI14 超過 75，隔日才改回 1 倍（QQQ）。條件以當日收盤計算、隔日才生效，沒有用到未來資料。VOO 與<span class="cashWord"> BOXX</span>一律 1 倍。策略本身的頭部、停損或換倉也會結束 2 倍。</div>
+    <div class="hint">最佳2倍槓桿策略以「最佳策略」（2% 停損需連續 2 天收盤高於進場日才取消，停損後不追高，並含熊市判斷）為底：部位切換規則完全相同。只有在持有 Nasdaq 時，若前一日收盤已同時滿足 ① Nasdaq 收盤在 200 日均線之上、② 200 日均線近 20 個交易日上漲超過 1%、③ 14 日 RSI 不超過 65，隔日才改用 2 倍（QLD）。一旦開了 2 倍，維持到前一日收盤出現 ① 跌破 200 日線、② 200 日線近 20 日漲幅不再大於 1%，或 ③ RSI14 超過 75，隔日才改回 1 倍（QQQ）。條件以當日收盤計算、隔日才生效，沒有用到未來資料。VOO 與<span class="cashWord"> BOXX</span>一律 1 倍。策略本身的頭部、停損或換倉也會結束 2 倍。</div>
     <div class="hint">兩倍是用 Nasdaq 綜合指數每日漲跌乘以 2，再扣年費 0.95%（平均分到 252 個交易日）模擬，不是直接用 QLD 的歷史價格。實際的 QLD 追蹤的是 Nasdaq-100 的 2 倍，還有追蹤誤差、借貸成本與滑價，報酬通常會再低一點。規則參考過歷史資料設計，有過度擬合的風險。<span class="cashHint">現金部位改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替，用還原收盤把配息算進去）。</span></div>
     <div class="hint cashNote" id="lcashNote">2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替</div>
     <div class="hint" id="ltableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600">切換明細：依實際持有標的列出（VOO、QQQ、QLD、<span class="cashWord">BOXX</span>），2 倍開閉也各列一筆；停損列已標示；淨值為含 2 倍擇時後的結果</div>
@@ -229,7 +229,27 @@ function stratStats(rows, inpos, b0){ let s=1,h=1,pk=1,dd=0,tr=0;
     h*=r; pk=Math.max(pk,s); dd=Math.min(dd,s/pk-1);
     if(inpos[i]&&!inpos[i-1]) tr++; }
   return {s:(s-1)*100,h:(h-1)*100,dd:dd*100,tr:tr}; }
-// 單一指數策略：官方頭部出場、官方漲勢確立進場，加上 2% 停損（收盤高於進場日收盤後取消）與停損後快速買回。
+// 連續幾天收盤高於進場日收盤，2% 停損才取消。在那之前，收盤低於進場日 2% 就停損。
+const STOP_DISARM_DAYS=2;
+function stopShouldFire(prot, close, entryClose){
+  if(!prot || prot.disarmed) return false;
+  if(close>entryClose){
+    prot.aboveStreak=(prot.aboveStreak||0)+1;
+    if(prot.aboveStreak>=STOP_DISARM_DAYS) prot.disarmed=true;
+  }else{
+    prot.aboveStreak=0;
+  }
+  if(prot.disarmed) return false;
+  return close<entryClose*0.98;
+}
+function protStatusText(prot){
+  if(!prot) return "";
+  if(prot.disarmed) return `，收盤已連續 ${STOP_DISARM_DAYS} 天高於進場日收盤，無停損機制`;
+  const n=prot.aboveStreak||0;
+  if(n>0) return `，收盤已連續 ${n} 天高於進場日收盤，停損保護中`;
+  return "，停損保護中";
+}
+// 單一指數策略：官方頭部出場、官方漲勢確立進場，加上 2% 停損（連續 2 天收盤高於進場日收盤後取消）與停損後快速買回。
 function indexStopStrategy(rows, a){
   const n=rows.length;
   const ftd=new Set(a.cycles.filter(c=>c.ftd!==null).map(c=>c.ftd));
@@ -251,9 +271,8 @@ function indexStopStrategy(rows, a){
     return null;
   };
   for(let i=1;i<n;i++){
-    if(holding && prot && !prot.disarmed){
-      if(i>prot.ftd_i && rows[i].c>prot.ftd_close) prot.disarmed=true;
-      if(!prot.disarmed && i>prot.ftd_i && rows[i].c<prot.ftd_close*0.98){
+    if(holding && prot && !prot.disarmed && i>prot.ftd_i){
+      if(stopShouldFire(prot, rows[i].c, prot.ftd_close)){
         const dd=(rows[i].c/prot.ftd_close-1)*100, ftdDate=rows[prot.ftd_i].t;
         holding=false; prot=null; att=null; scanOn=true;
         log.push({i,act:"stop",why:"停損：收盤低於進場日收盤 2%",ftdDate,stopDd:dd});
@@ -274,7 +293,7 @@ function indexStopStrategy(rows, a){
     if(!holding && (ftd.has(i) || custom)){
       const isCustom=!!(custom && !ftd.has(i));
       holding=true;
-      prot={ftd_i:i, ftd_close:rows[i].c, disarmed:false};
+      prot={ftd_i:i, ftd_close:rows[i].c, disarmed:false, aboveStreak:0};
       att=null; scanOn=false;
       log.push({i,act:"enter",why:isCustom?"快速確立":"官方確立",custom:isCustom,k:isCustom?custom.k:null});
       inpos[i]=true; continue;
@@ -310,23 +329,23 @@ const FIELDS = [
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const RALLY_COLOR = "#d6338a";  // 反彈第一天標記顏色
 let ALL, current, chart, candle, candleBear, vol, ma20S, ma50S, ma200S, fedBg;
-let SP_BEAR=null, SP_BEAR_BY_T=null, SP_SMA200_PRIOR=null;
-// 熊市：判斷第 i 天時只用標普前一日收盤 vs 前 200 個交易日收盤的簡單平均（closes[i-200 .. i-1]），不含當天、不用未來資料。資料自 2006 年起，2007 年回測起點已有足夠暖機。
+let SP_BEAR=null, SP_BEAR_BY_T=null, SP_SMA200=null;
+// 熊市：判斷第 i 天用標普當天收盤 vs 含當天在內的 200 日均線（closes[i-199 .. i]），與圖上紫線同一算法。進出皆以收盤成交，收盤時已知道當天是否站上均線。資料自 2006 年起，2007 年回測起點已有足夠暖機。
 function ensureBear(){
   if(SP_BEAR) return;
   const rows=ALL.data["S&P 500"], n=rows.length;
   SP_BEAR=new Array(n).fill(false);
   SP_BEAR_BY_T=Object.create(null);
-  SP_SMA200_PRIOR=new Array(n).fill(null);
+  SP_SMA200=new Array(n).fill(null);
   let s=0;
   for(let i=0;i<n;i++){
-    if(i>=200){
-      SP_SMA200_PRIOR[i]=s/200;
-      SP_BEAR[i]=rows[i-1].c<SP_SMA200_PRIOR[i];
-    }
-    SP_BEAR_BY_T[rows[i].t]=!!SP_BEAR[i];
     s+=rows[i].c;
     if(i>=200) s-=rows[i-200].c;
+    if(i>=199){
+      SP_SMA200[i]=s/200;
+      SP_BEAR[i]=rows[i].c<SP_SMA200[i];
+    }
+    SP_BEAR_BY_T[rows[i].t]=!!SP_BEAR[i];
   }
 }
 function isSpBearAt(i){ ensureBear(); return !!SP_BEAR[i]; }
@@ -343,16 +362,18 @@ function bearRegimeInfo(){
   let start=i;
   while(start>0 && !!SP_BEAR[start-1]===inBear) start--;
   return {
-    inBear, sma:i>=0?SP_SMA200_PRIOR[i]:null,
-    priorClose:i>=1?rows[i-1].c:rows[i].c, priorT:i>=1?rows[i-1].t:rows[i].t,
+    inBear, sma:i>=0?SP_SMA200[i]:null,
     startT:rows[Math.max(start,0)].t, lastClose:rows[i].c, lastT:rows[i].t
   };
 }
+function mdLbl(t){ const p=String(t).split("-"); return `${+p[1]}/${+p[2]}`; }
 function bearRegimeItem(){
   const g=bearRegimeInfo();
   if(g.sma==null) return "尚無足夠資料計算標普 200 日均線";
-  if(g.inBear) return `熊市（標普前一日收盤 ${px2(g.priorClose)} 低於 200 日均線 ${px2(g.sma)}，自 ${g.startT} 起）`;
-  return `牛市（標普前一日收盤 ${px2(g.priorClose)} 在 200 日均線 ${px2(g.sma)} 之上）`;
+  const side=g.inBear?"低於":"高於";
+  const head=g.inBear?"熊市":"牛市";
+  const since=g.inBear?`，自 ${g.startT} 起`:"";
+  return `${head}：${mdLbl(g.lastT)} 收盤 ${px2(g.lastClose)} ${side} 200 日均線 ${px2(g.sma)}${since}`;
 }
 function statusHtml(items){
   const mark=t=>String(t).replace(/熊市|空手|BOXX/g, m=>`<span class="hl">${m}</span>`);
@@ -516,7 +537,7 @@ function render(){
     if(st.holding){
       const en=lastOf(["enter"]);
       const lab=en ? `${rows[en.i].t} ${en.custom?"快速確立進場":"漲勢確立進場"}` : "自資料起持有";
-      const protTxt=st.prot ? (st.prot.disarmed?"，收盤已高於進場日收盤，無停損機制":"，停損保護中") : "";
+      const protTxt=protStatusText(st.prot);
       pos=`${lab}，目前持有中${protTxt}`;
     } else if(st.scanOn){
       const spx=lastOf(["stop"]);
@@ -556,7 +577,7 @@ function render(){
       const win=x=>x.s>=x.h?"贏過持有":"輸給持有";
       const cnt=(act,b)=>st.log.filter(x=>x.act===act && x.i>b).length;
       const fast=b=>st.log.filter(x=>x.act==="enter" && x.custom && x.i>b).length;
-      yB.innerHTML=`照本指數訊號進出（頭部確立出場、漲勢確立或停損後快速買回進場；收盤低於進場日 2% 當天停損，收盤高於進場日收盤後取消）：自 ${BL} 策略 ${col(r1.s)} vs 持有 ${col(r1.h)}，${win(r1)}，最大回撤 ${r1.dd.toFixed(2)}%，進場 ${r1.tr} 次、停損 ${cnt("stop",b0)} 次、快速買回 ${fast(b0)} 次；${fullLabel(rows)}（以 ${rows[bF].t} 收盤為基準）策略 ${col(r5.s)} vs 持有 ${col(r5.h)}，${win(r5)}，最大回撤 ${r5.dd.toFixed(2)}%，進場 ${r5.tr} 次、停損 ${cnt("stop",bF)} 次、快速買回 ${fast(bF)} 次。目前${st.inpos[rows.length-1]?"持有中":"空手"}　<span style="color:var(--mute)">不計手續費與指數股息。空手期間改持有 BOXX（2007/5 BIL 上市前以三個月期國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替），與最佳策略相同。這是本指數自己的策略，與「最佳策略」分頁分開。</span>`;
+      yB.innerHTML=`照本指數訊號進出（頭部確立出場、漲勢確立或停損後快速買回進場；收盤低於進場日 2% 當天停損，連續 2 天收盤高於進場日收盤後取消）：自 ${BL} 策略 ${col(r1.s)} vs 持有 ${col(r1.h)}，${win(r1)}，最大回撤 ${r1.dd.toFixed(2)}%，進場 ${r1.tr} 次、停損 ${cnt("stop",b0)} 次、快速買回 ${fast(b0)} 次；${fullLabel(rows)}（以 ${rows[bF].t} 收盤為基準）策略 ${col(r5.s)} vs 持有 ${col(r5.h)}，${win(r5)}，最大回撤 ${r5.dd.toFixed(2)}%，進場 ${r5.tr} 次、停損 ${cnt("stop",bF)} 次、快速買回 ${fast(bF)} 次。目前${st.inpos[rows.length-1]?"持有中":"空手"}　<span style="color:var(--mute)">不計手續費與指數股息。空手期間改持有 BOXX（2007/5 BIL 上市前以三個月期國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替），與最佳策略相同。這是本指數自己的策略，與「最佳策略」分頁分開。</span>`;
     } else { yA.textContent=""; yB.textContent=""; } }
   document.getElementById("tops").innerHTML = a.cycles.map((c,idx)=>{
     if(c.top<off) return "";
@@ -639,7 +660,7 @@ function rotEvents(){
   };
   ROT_EV={...S,nq,pmaxSp,spOff:packOff(a,sp),nqOff:packOff(b,nqRows)}; return ROT_EV;
 }
-// 目前頁面最佳策略呼叫 rotation(base, lev2, true, true, true)：2% 停損、收盤高於進場日收盤後取消、停損後不追高快速再確立（不得高于停損價；官方確立仍可買回）；keepScanOnTop 時，停損後空手遇到標普頭部不改回官方確立，繼續快速買回。另依標普前一日收盤是否低於 200 日均線判斷熊市；熊市期間不用快速買回，只等官方漲勢確立。useStop/noChase/keepScanOnTop 仍可單獨關閉以重現舊版規則。
+// 目前頁面最佳策略呼叫 rotation(base, lev2, true, true, true)：2% 停損、連續 2 天收盤高於進場日收盤後取消、停損後不追高快速再確立（不得高于停損價；官方確立仍可買回）；keepScanOnTop 時，停損後空手遇到標普頭部不改回官方確立，繼續快速買回。另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市；熊市期間不用快速買回，只等官方漲勢確立。useStop/noChase/keepScanOnTop 仍可單獨關閉以重現舊版規則。
 function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false){
   const sp=ALL.data["S&P 500"], n=sp.length, E=rotEvents(), nq=E.nq, T=R.tp/100;
   const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
@@ -684,9 +705,8 @@ function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false)
         continue;
       }
     }
-    if(st==="N" && prot!==null){
-      if(!prot.disarmed && i>prot.ftd_i && nq[i]>prot.nq_ftd_close) prot.disarmed=true;
-      if(!prot.disarmed && i>prot.ftd_i && nq[i]<prot.nq_ftd_close*0.98){
+    if(st==="N" && prot!==null && i>prot.ftd_i){
+      if(stopShouldFire(prot, nq[i], prot.nq_ftd_close)){
         const dd=(nq[i]/prot.nq_ftd_close-1)*100, ftdDate=sp[prot.ftd_i].t;
         st="cash"; L=1; prot=null; att=null; scanOn=true; lastStopPx=nq[i];
         add(i,"stop",from,cashName,"停損：那斯達克收盤低於確立日收盤 2%",{ftdDate,stopDd:dd});
@@ -701,7 +721,7 @@ function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false)
         : custom.k<4 ? `S&P 500 漲勢確立（停損後快速確立，第 ${custom.k} 天）`
         : "S&P 500 漲勢確立（停損後重新確立）";
       st="N"; L=lev2?2:1; legv=1;
-      prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false};
+      prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false, aboveStreak:0};
       att=null; scanOn=false;
       add(i,"nq",from,"Nasdaq"+(lev2?"（兩倍）":""),why,{customFtd:isCustom, k:isCustom?custom.k:null});
       continue;
@@ -709,7 +729,7 @@ function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false)
     if(st==="N" && E.nqTop.has(i)){ st="S"; L=1; prot=null; add(i,"sp",from,"S&P 500","Nasdaq 頭部確立"); continue; }
     if(st==="S" && E.nqFtd.has(i)){
       st="N"; L=lev2?2:1; legv=1;
-      prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false};
+      prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false, aboveStreak:0};
       add(i,"nq",from,"Nasdaq"+(lev2?"（兩倍）":""),"Nasdaq 漲勢確立");
       continue;
     }
@@ -789,7 +809,7 @@ function bestEntryReminder(res){
   }
   if(cash && res.scanOn){
     if(isSpBearAt(sp.length-1)){
-      parts.push("標普買入指標（停損後快速買回）：目前標普前一日收盤低於 200 日均線，先不用快速買回，只等官方漲勢確立。");
+      parts.push("標普買入指標（停損後快速買回）：目前標普收盤低於 200 日均線，先不用快速買回，只等官方漲勢確立。");
     } else {
       const d1=res.att?res.att.d1:null;
       const w=rallyLine(sp, d1, {mode:"fast", windowLo:2, ftdGain:FTD_DEFAULT["S&P 500"], noChasePx:res.lastStopPx});
@@ -836,13 +856,13 @@ function bestStatusItems(res, opts){
     const swTxt=sw?`${sp[sw.i].t} ${sw.why}，`:why;
     if(posNow===cashNm || res.state==="cash") pos=`${swTxt||why}目前空手（持有 ${cashNm}）`;
     else if(posNow==="VOO") pos=`${swTxt||why}目前持有 VOO`;
-    else if(posNow==="QLD") pos=`${swTxt||why}目前持有 QLD（2 倍）。隔日若那斯達克收盤跌破 200 日線、200 日線近 20 日漲幅不再大於 1%，或 RSI14 超過 75，則改回 QQQ`;
-    else if(posNow==="QQQ") pos=`${swTxt||why}目前持有 QQQ（1 倍）。需前一日收盤同時滿足收盤在 200 日線上、200 日線近 20 日上漲超過 1%、RSI14 不超過 65，隔日才改持 QLD`;
+    else if(posNow==="QLD") pos=`${swTxt||why}目前持有 QLD（2 倍）${protStatusText(res.prot)}。隔日若那斯達克收盤跌破 200 日線、200 日線近 20 日漲幅不再大於 1%，或 RSI14 超過 75，則改回 QQQ`;
+    else if(posNow==="QQQ") pos=`${swTxt||why}目前持有 QQQ（1 倍）${protStatusText(res.prot)}。需前一日收盤同時滿足收盤在 200 日線上、200 日線近 20 日上漲超過 1%、RSI14 不超過 65，隔日才改持 QLD`;
     else pos=`${swTxt||why}目前持有 ${posNow}`;
   }else if(res.state==="cash"){
     pos=`${why}目前空手（持有 ${cashNm}）`;
   }else if(res.state==="N"){
-    const prot=res.prot ? (res.prot.disarmed?"，收盤已高於進場日收盤，無停損機制":"，停損保護中") : "";
+    const prot=protStatusText(res.prot);
     pos=`${why}目前持有 Nasdaq 100%${prot}`;
   }else if(res.state==="S"){
     pos=`${why}目前持有 S&P 500 100%`;
@@ -917,21 +937,22 @@ function renderRot(){
   document.getElementById("rlegTp").style.display=R.lev2?"":"none";
   rchart.timeScale().fitContent();
   document.getElementById("rstate").innerHTML=statusHtml(bestStatusItems(best5, {lev2:false}));
+  const oneY=best5, twoY=best2_5, b21Y=bull2bear1(bF);
   const line=(lab,a,b)=>`${lab}：${BL} 至今 ${col(a.ret)}（最大回撤 ${a.dd.toFixed(2)}%），${FL} ${col(b.ret)}（最大回撤 ${b.dd.toFixed(2)}%）`;
   document.getElementById("rsumA").innerHTML=`<b style="color:var(--stop-line)">最佳策略 1 倍</b>：${BL} 至今 ${col(best25.ret)}（最大回撤 ${best25.dd.toFixed(2)}%），${FL} ${col(best5.ret)}（最大回撤 ${best5.dd.toFixed(2)}%），切換 ${best25.sw} 次（停損 ${best25.stopN} 次）／ ${best5.sw} 次（停損 ${best5.stopN} 次）`;
   document.getElementById("rsumB").innerHTML=[
     R.lev2?line(`最佳策略 兩倍模式（停利 ${R.tp}%）`,best2_25,best2_5)+`，切換 ${best2_25.sw} 次（停損 ${best2_25.stopN} 次）／ ${best2_5.sw} 次（停損 ${best2_5.stopN} 次）`:"",
+    line("牛2熊1",bull2bear1(b25),b21Y)+`，熊轉牛改 2 倍 ${bull2bear1(b25).upg} 次／ ${b21Y.upg} 次`,
     line("單純持有 S&P 500",hs25,hs5), line("單純持有 Nasdaq",hn25,hn5),
     `<span style="color:var(--mute)">圖從 ${sp[pF].t} 開始畫，所有曲線皆以 ${sp[bF].t} 收盤為 100；${FL}以 ${sp[bF].t} 收盤為基準${pF>bF?"（之前的資料只用來算均線與訊號）":""}；${BL} 至今以 ${sp[b25].t} 收盤為基準，策略從起算日起手 100% S&P 500，直到第一個訊號</span>`
   ].filter(Boolean).join("<br>");
-  document.getElementById("rtableCap").textContent = "切換明細：最佳策略（含 2% 停損、停損後不追高與熊市判斷；停損列已標示）";
+  document.getElementById("rtableCap").textContent = "切換明細：最佳策略（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，停損後不追高與熊市判斷；停損列已標示）";
   document.getElementById("rtable").innerHTML=main25.log.slice().reverse().map(x=>{
     const isStop=x.act==="stop";
     const toCell=isStop?`<b style="color:var(--fall)">${x.to}（停損）</b>`:`<b style="color:${ROT_ACT[x.act].color()}">${x.to}</b>`;
     const whyCell=isStop?`${x.why}（確立日 ${x.ftdDate}，${x.stopDd.toFixed(2)}%）`:x.why;
     return `<tr${isStop?' class="stop-row"':''}><td>${sp[x.i].t}</td><td>${x.from}</td><td>${toCell}</td><td>${whyCell}</td><td>${sp[x.i].c.toLocaleString()}</td><td>${main25.nq[x.i].toLocaleString()}</td><td>${(x.v*100).toFixed(1)}</td></tr>`;
   }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--mute)">起算日以來沒有切換</td></tr>';
-  const oneY=best5, twoY=best2_5;
   const nqMap={}; nqRows.forEach((r,i)=>nqMap[r.t]=i);
   const spIdxSt=runIndexStrategy("S&P 500");
   const nqIdxSt=runIndexStrategy("Nasdaq");
@@ -954,6 +975,7 @@ function renderRot(){
       nqHold:(oneY.nq[end]/oneY.nq[start]-1)*100,
       spTr:yr(eqSp,end,start),
       nqTr:(nEnd!=null && nStart!=null)?yr(eqNq,nEnd,nStart):null,
+      b21:(b21Y.vals[end-bF]/b21Y.vals[start-bF]-1)*100,
       one:(oneY.vals[end-bF]/oneY.vals[start-bF]-1)*100,
       two:(twoY.vals[end-bF]/twoY.vals[start-bF]-1)*100
     });
@@ -961,8 +983,8 @@ function renderRot(){
   const spTrTot=(eqSp.at(-1)/eqSp[bF]-1)*100;
   const nqBase=Math.max(fullIdx(nqIdxSt.rows),0);
   const nqTrTot=(eqNq.at(-1)/eqNq[nqBase]-1)*100;
-  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損與快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普前一日收盤是否低於 200 日均線判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。該年最高報酬的欄位以半透明黃星標示（含「最佳策略 2 倍」，並列時一併標示）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。";
-  const yKeys=["spHold","nqHold","spTr","nqTr","one","two"];
+  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，連續 2 天收盤高於進場日收盤後取消，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。最右欄「牛2熊1」與最佳策略同一套進出：持有那斯達克時，牛市進場用 2 倍並維持到出場（即使後來轉熊也不降倍）；熊市進場用 1 倍，若標普當日收盤回到 200 日均線之上，當天改為 2 倍。2 倍算法與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。持有標普或空手（BOXX）一律 1 倍。該年最高報酬的欄位以半透明黃星標示（含「牛2熊1」與「最佳策略 2 倍」，並列時一併標示）。";
+  const yKeys=["spHold","nqHold","spTr","nqTr","one","two","b21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
     if(!vals.length) return {};
@@ -971,15 +993,51 @@ function renderRot(){
     return f;
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
-  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.spTr,st.spTr)}${cell(r.nqTr,st.nqTr)}${cell(r.one,st.one)}${cell(r.two,st.two)}`;
+  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.spTr,st.spTr)}${cell(r.nqTr,st.nqTr)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.b21,st.b21)}`;
   document.getElementById("ryears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,spTr:spTrTot,nqTr:nqTrTot,one:oneY.ret,two:twoY.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,spTr:spTrTot,nqTr:nqTrTot,one:oneY.ret,two:twoY.ret}))}</tr>`;
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({b21:b21Y.ret,spHold:hs5.ret,nqHold:hn5.ret,spTr:spTrTot,nqTr:nqTrTot,one:oneY.ret,two:twoY.ret},yStar({b21:b21Y.ret,spHold:hs5.ret,nqHold:hn5.ret,spTr:spTrTot,nqTr:nqTrTot,one:oneY.ret,two:twoY.ret}))}</tr>`;
 }
 
 
 const LEV2_FEE_ANNUAL=0.0095, LEV2_FEE_DAILY=LEV2_FEE_ANNUAL/252;
 let LEV2_CACHE={};
+let B21_CACHE={};
+// 牛2熊1：與最佳策略同一套進出。只在持有那斯達克時加槓桿（標普、BOXX 一律 1 倍），2 倍模型與最佳2倍槓桿策略相同（2×那斯達克日報酬 − 年費 0.95%）。
+// 進場日（訊號當天收盤）若標普當日收盤在 200 日均線（含當天）之上，從隔日起用 2 倍，維持到這筆出場，即使後來轉熊也不降回 1 倍。
+// 若進場日在均線之下，從隔日起用 1 倍；之後若某日標普當日收盤回到均線之上，當日起改為 2 倍（熊轉牛）。
+function bull2bear1(base){
+  if(B21_CACHE[base]) return B21_CACHE[base];
+  const one=rotation(base,false,true,true,true);
+  const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length;
+  ensureBear();
+  const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
+  const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
+  const vals=[1];
+  let w=1, st="init", L=1, upg=0;
+  const upgrades=[];
+  for(let i=base+1;i<n;i++){
+    if(st==="N" && L===1 && !isSpBearAt(i)){
+      L=2; upg++; upgrades.push({i,t:sp[i].t});
+    }
+    const rn=nq[i]/nq[i-1]-1, rs=sp[i].c/sp[i-1].c-1, rc=cashRet(i,boxx,bil,irx,sp);
+    let rDay;
+    if(st==="N") rDay=(L>1)?(2*rn-LEV2_FEE_DAILY):rn;
+    else if(st==="S"||st==="init") rDay=rs;
+    else rDay=rc;
+    w*=(1+rDay);
+    vals.push(w);
+    const e=byI[i];
+    if(e){
+      if(e.act==="nq"){ st="N"; L=isSpBearAt(i)?1:2; }
+      else if(e.act==="sp"){ st="S"; L=1; }
+      else if(e.act==="cash"||e.act==="stop"){ st="cash"; L=1; }
+    }
+  }
+  let pk=0, dd=0; vals.forEach(x=>{ pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); });
+  return B21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, upg, upgrades, one};
+}
+
 function smaArr(arr,w){
   const out=new Array(arr.length).fill(null);
   let s=0;
@@ -1238,7 +1296,7 @@ function renderLev2(){
       two:(two5.vals[end-bF]/two5.vals[start-bF]-1)*100
     });
   }
-  document.getElementById("lyearCap").textContent="每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有，最佳策略是 1 倍輪動（停損後不追高，並含熊市判斷），最佳2倍槓桿策略是在同一套部位上擇時用 2 倍（進場要三個條件，出場改為 RSI14 超過 75 或均線條件失效；模型：2×那斯達克日報酬 − 年費 0.95%）。該年最高報酬的欄位以半透明黃星標示（並列時一併標示）。";
+  document.getElementById("lyearCap").textContent="每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有，最佳策略是 1 倍輪動（2% 停損需連續 2 天收盤高於進場日才取消，停損後不追高，並含熊市判斷），最佳2倍槓桿策略是在同一套部位上擇時用 2 倍（進場要三個條件，出場改為 RSI14 超過 75 或均線條件失效；模型：2×那斯達克日報酬 − 年費 0.95%）。該年最高報酬的欄位以半透明黃星標示（並列時一併標示）。";
   const yKeys=["spHold","nqHold","one","two"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
