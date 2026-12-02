@@ -6,8 +6,8 @@
 <title>美股大盤進出策略</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212.2%22%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%224.6%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.3%2C11.6%20C20.1%2C9.5%2018.3%2C8.3%2016%2C8.3%20C13.5%2C8.3%2011.9%2C9.6%2011.9%2C11.5%20C11.9%2C13.2%2013.3%2C14%2016%2C14.85%20C18.7%2C15.7%2020.1%2C16.65%2020.1%2C18.55%20C20.1%2C20.6%2018.2%2C21.9%2016%2C21.9%20C13.6%2C21.9%2011.8%2C20.55%2011.7%2C18.5%22%2F%3E%3Cpath%20d%3D%22M16%2C6.6%20V25.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--fed-hike:rgba(214,150,50,.20);--fed-cut:rgba(70,130,190,.18);--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16)}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--fed-hike:rgba(214,150,50,.26);--fed-cut:rgba(80,160,220,.24);--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20)}}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--fed-hike:rgba(214,150,50,.20);--fed-cut:rgba(70,130,190,.18);--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--fed-hike:rgba(214,150,50,.26);--fed-cut:rgba(80,160,220,.24);--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
@@ -22,7 +22,7 @@ h1{font-size:22px;margin:0 0 4px}
 .warn{color:var(--up);font-weight:600}
 #chart{height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 18px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend i.band{border-radius:2px;width:14px;height:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend i.band{border-radius:2px;width:14px;height:10px}.legend i.k{border-radius:2px;width:10px;height:12px;border:1px solid;box-sizing:border-box;vertical-align:-1px}.legend i.k-bear-up{background:var(--bear-up);border-color:var(--bear-up-border)}.legend i.k-bear-down{background:var(--bear-down);border-color:var(--bear-down-border)}
 .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:18px}
 .params label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);gap:3px}
 .params input,.params select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
@@ -47,8 +47,14 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}
 h2{font-size:16px;margin:22px 0 8px}
 .hint{color:var(--mute);font-size:13px;margin:-4px 0 8px}
 #note{color:var(--up);font-size:13px;margin-bottom:10px}
-#rstate,#lstate{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.65}
-#rstate .rally,#lstate .rally,#status .rally{font-size:15px;font-weight:500;margin-top:4px;line-height:1.55;white-space:normal}
+#rstate,#lstate,#status{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.65}
+#rstate .rally,#lstate .rally,#status .rally{margin-top:4px;line-height:1.55;white-space:normal}
+.status-label{margin:0 0 4px;font-size:16px;font-weight:600}
+.status-list{margin:0 0 2px;padding-left:1.55em;font-size:16px;font-weight:600;color:var(--ink);line-height:1.6}
+.status-list li,.status-list li *{font-size:inherit;font-weight:inherit;line-height:inherit}
+.status-list li{margin:0 0 6px;padding-left:.1em}
+.status-list li:last-child{margin-bottom:0}
+.status-list .hl{color:var(--fall)}
 </style>
 </head>
 <body>
@@ -58,7 +64,7 @@ h2{font-size:16px;margin:22px 0 8px}
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="idxView">
   <div class="stat">
-    <div id="status" style="font-size:22px;font-weight:700;color:var(--ink)">目前狀態：–</div>
+    <div id="status" style="color:var(--ink)">目前狀態：–</div>
   </div>
   <div id="note"></div>
   <div id="chart"></div>
@@ -74,6 +80,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <span><b style="color:#ffbf00">▼</b> 出場（本指數頭部確立）</span>
     <span><i style="background:var(--stall)"></i>MA20</span>
     <span><i style="background:var(--ftd)"></i>MA50</span>
+    <span><i class="k k-bear-up"></i>熊市漲K（灰）／<i class="k k-bear-down"></i>熊市跌K（黑；標普前一日收盤低於 200 日均線）</span>
     <span><i class="band" style="background:var(--fed-hike)"></i>底色：橙＝聯準會升息循環（第一次升息至第一次降息前）</span>
     <span><i class="band" style="background:var(--fed-cut)"></i>藍＝降息循環（第一次降息至第一次升息前）</span>
   </div>
@@ -94,7 +101,7 @@ h2{font-size:16px;margin:22px 0 8px}
   </table></div>
   </div>
   <div id="rotView" style="display:none">
-    <div id="rstate" style="font-size:15px;margin-bottom:10px"></div>
+    <div id="rstate"></div>
     <div id="rchart" style="height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px"></div>
     <div class="legend" id="rlegend">
       <span><i style="background:#1a73e8"></i>S&amp;P 500（<span class="firstLbl">2021/11/24</span> = 100）</span>
@@ -111,7 +118,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <div class="params" id="rparams"></div>
     <h2>最佳策略結果</h2>
     <div id="rsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="最佳策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="rsumA" style="margin-top:4px"></div><div id="rsumB"></div></div>
-    <div class="hint">最佳策略（每次 100% 換到同一標的，皆於訊號當天收盤成交）：① S&amp;P 500 漲勢確立 → 換進 Nasdaq。② 持有 Nasdaq 時，Nasdaq 頭部確立 → 換成 S&amp;P 500。③ 持有 S&amp;P 500 時，Nasdaq 漲勢確立 → 換回 Nasdaq。④ S&amp;P 500 頭部確立 → 換成<span class="cashWord"> BOXX</span>，等下一次 S&amp;P 500 漲勢確立再換進 Nasdaq。⑤ 由漲勢確立換進 Nasdaq 後，若當日之後 Nasdaq 收盤低於確立日 Nasdaq 收盤超過 2%，當天收盤停損換成<span class="cashWord"> BOXX</span>；進場後只要 Nasdaq 收盤創下高於確立日收盤的新高，這筆停損就解除；若因 Nasdaq 頭部換成 S&amp;P 500，停損也一併解除。⑥ 停損後快速買回：從停損隔日起，第一個 S&amp;P 500 收漲日當作反彈第 1 天（盤中跌破前低則重置），第 2 天起只要 S&amp;P 500 成交量大於前一天、且（漲幅 ≥ 0.8% 或收盤創歷史新高），並且當天 Nasdaq 收盤不高于停損當日收盤，就買回 Nasdaq；官方 S&amp;P 500 漲勢確立仍可買回，即使價位較高。等待期間即使出現 S&amp;P 500 頭部，仍繼續用快速買回規則，不必改等官方確立。兩指數訊號分別照各自分頁規則（S&amp;P 500 漲勢確立門檻 0.8%、只看出貨日；Nasdaq 門檻 1.25%、出貨日或死亡交叉）。同日順序：S&amp;P 500 頭部、2% 停損、S&amp;P 500 漲勢確立、Nasdaq 頭部、Nasdaq 漲勢確立。起手 100% S&amp;P 500，直到第一個訊號。兩倍模式：換進 Nasdaq 用兩倍，自進場起兩倍部位上漲達停利比例就換回一倍；S&amp;P 500 與現金部位一律一倍。</div>
+    <div class="hint">最佳策略（每次 100% 換到同一標的，皆於訊號當天收盤成交）：① S&amp;P 500 漲勢確立 → 換進 Nasdaq。② 持有 Nasdaq 時，Nasdaq 頭部確立 → 換成 S&amp;P 500。③ 持有 S&amp;P 500 時，Nasdaq 漲勢確立 → 換回 Nasdaq。④ S&amp;P 500 頭部確立 → 換成<span class="cashWord"> BOXX</span>，等下一次 S&amp;P 500 漲勢確立再換進 Nasdaq。⑤ 由漲勢確立換進 Nasdaq 後，若當日之後 Nasdaq 收盤低於確立日 Nasdaq 收盤超過 2%，當天收盤停損換成<span class="cashWord"> BOXX</span>；進場後只要 Nasdaq 收盤高於進場日（確立日）收盤後，這筆停損就取消；若因 Nasdaq 頭部換成 S&amp;P 500，停損也一併解除。⑥ 停損後快速買回：從停損隔日起，第一個 S&amp;P 500 收漲日當作反彈第 1 天（盤中跌破前低則重置），第 2 天起只要 S&amp;P 500 成交量大於前一天、且（漲幅 ≥ 0.8% 或收盤創歷史新高），並且當天 Nasdaq 收盤不高于停損當日收盤，就買回 Nasdaq；官方 S&amp;P 500 漲勢確立仍可買回，即使價位較高。等待期間即使出現 S&amp;P 500 頭部，仍繼續用快速買回規則，不必改等官方確立。若標普前一日收盤低於其 200 日均線，視為熊市，此期間不用快速買回，只等官方 S&amp;P 500 漲勢確立。兩指數訊號分別照各自分頁規則（S&amp;P 500 漲勢確立門檻 0.8%、只看出貨日；Nasdaq 門檻 1.25%、出貨日或死亡交叉）。同日順序：S&amp;P 500 頭部、2% 停損、S&amp;P 500 漲勢確立、Nasdaq 頭部、Nasdaq 漲勢確立。起手 100% S&amp;P 500，直到第一個訊號。兩倍模式：換進 Nasdaq 用兩倍，自進場起兩倍部位上漲達停利比例就換回一倍；S&amp;P 500 與現金部位一律一倍。</div>
     <div class="hint">注意：不計手續費與指數股息。<span class="cashHint">現金部位改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替，用還原收盤把配息算進去）。</span>當日收盤停損在實務上須於收盤前幾分鐘確認跌幅才下單。兩倍是用 Nasdaq 每日漲跌乘以 2 模擬，實際兩倍 ETF（例如 QLD）追蹤 Nasdaq-100，還有費用與借貸成本。規則參考過歷史資料設計，有過度擬合的風險。</div>
     <div class="hint" id="rcashNote">2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替</div>
     <div class="hint" id="rtableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600"></div>
@@ -127,7 +134,7 @@ h2{font-size:16px;margin:22px 0 8px}
     </table></div>
   </div>
   <div id="lev2View" style="display:none">
-    <div id="lstate" style="font-size:15px;margin-bottom:10px"></div>
+    <div id="lstate"></div>
     <div id="lchart" style="height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px"></div>
     <div class="legend" id="llegend">
       <span><i style="background:#1a73e8"></i>S&amp;P 500（<span class="firstLbl">2021/11/24</span> = 100）</span>
@@ -144,7 +151,7 @@ h2{font-size:16px;margin:22px 0 8px}
     </div>
     <h2>最佳2倍槓桿策略結果</h2>
     <div id="lsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="最佳2倍槓桿策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="lsumA" style="margin-top:4px"></div><div id="lsumB"></div></div>
-    <div class="hint">最佳2倍槓桿策略以「最佳策略」（停損後不追高）為底：部位切換規則完全相同。只有在持有 Nasdaq 時，若前一日收盤已同時滿足 ① Nasdaq 收盤在 200 日均線之上、② 200 日均線近 20 個交易日上漲超過 1%、③ 14 日 RSI 不超過 65，隔日才改用 2 倍（QLD）。一旦開了 2 倍，維持到前一日收盤出現 ① 跌破 200 日線、② 200 日線近 20 日漲幅不再大於 1%，或 ③ RSI14 超過 75，隔日才改回 1 倍（QQQ）。條件以當日收盤計算、隔日才生效，沒有用到未來資料。VOO 與<span class="cashWord"> BOXX</span>一律 1 倍。策略本身的頭部、停損或換倉也會結束 2 倍。</div>
+    <div class="hint">最佳2倍槓桿策略以「最佳策略」（停損後不追高，並含熊市判斷）為底：部位切換規則完全相同。只有在持有 Nasdaq 時，若前一日收盤已同時滿足 ① Nasdaq 收盤在 200 日均線之上、② 200 日均線近 20 個交易日上漲超過 1%、③ 14 日 RSI 不超過 65，隔日才改用 2 倍（QLD）。一旦開了 2 倍，維持到前一日收盤出現 ① 跌破 200 日線、② 200 日線近 20 日漲幅不再大於 1%，或 ③ RSI14 超過 75，隔日才改回 1 倍（QQQ）。條件以當日收盤計算、隔日才生效，沒有用到未來資料。VOO 與<span class="cashWord"> BOXX</span>一律 1 倍。策略本身的頭部、停損或換倉也會結束 2 倍。</div>
     <div class="hint">兩倍是用 Nasdaq 綜合指數每日漲跌乘以 2，再扣年費 0.95%（平均分到 252 個交易日）模擬，不是直接用 QLD 的歷史價格。實際的 QLD 追蹤的是 Nasdaq-100 的 2 倍，還有追蹤誤差、借貸成本與滑價，報酬通常會再低一點。規則參考過歷史資料設計，有過度擬合的風險。<span class="cashHint">現金部位改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替，用還原收盤把配息算進去）。</span></div>
     <div class="hint cashNote" id="lcashNote">2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替</div>
     <div class="hint" id="ltableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600">切換明細：依實際持有標的列出（VOO、QQQ、QLD、<span class="cashWord">BOXX</span>），2 倍開閉也各列一筆；停損列已標示；淨值為含 2 倍擇時後的結果</div>
@@ -221,7 +228,7 @@ function stratStats(rows, inpos, b0){ let s=1,h=1,pk=1,dd=0,tr=0;
     h*=r; pk=Math.max(pk,s); dd=Math.min(dd,s/pk-1);
     if(inpos[i]&&!inpos[i-1]) tr++; }
   return {s:(s-1)*100,h:(h-1)*100,dd:dd*100,tr:tr}; }
-// 單一指數策略：官方頭部出場、官方漲勢確立進場，加上 2% 停損（創新高後取消）與停損後快速買回。
+// 單一指數策略：官方頭部出場、官方漲勢確立進場，加上 2% 停損（收盤高於進場日收盤後取消）與停損後快速買回。
 function indexStopStrategy(rows, a){
   const n=rows.length;
   const ftd=new Set(a.cycles.filter(c=>c.ftd!==null).map(c=>c.ftd));
@@ -301,7 +308,82 @@ const FIELDS = [
 ];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const RALLY_COLOR = "#d6338a";  // 反彈第一天標記顏色
-let ALL, current, chart, candle, vol, ma20S, ma50S, fedBg;
+let ALL, current, chart, candle, candleBear, vol, ma20S, ma50S, fedBg;
+let SP_BEAR=null, SP_BEAR_BY_T=null, SP_SMA200_PRIOR=null;
+// 熊市：判斷第 i 天時只用標普前一日收盤 vs 前 200 個交易日收盤的簡單平均（closes[i-200 .. i-1]），不含當天、不用未來資料。資料自 2006 年起，2007 年回測起點已有足夠暖機。
+function ensureBear(){
+  if(SP_BEAR) return;
+  const rows=ALL.data["S&P 500"], n=rows.length;
+  SP_BEAR=new Array(n).fill(false);
+  SP_BEAR_BY_T=Object.create(null);
+  SP_SMA200_PRIOR=new Array(n).fill(null);
+  let s=0;
+  for(let i=0;i<n;i++){
+    if(i>=200){
+      SP_SMA200_PRIOR[i]=s/200;
+      SP_BEAR[i]=rows[i-1].c<SP_SMA200_PRIOR[i];
+    }
+    SP_BEAR_BY_T[rows[i].t]=!!SP_BEAR[i];
+    s+=rows[i].c;
+    if(i>=200) s-=rows[i-200].c;
+  }
+}
+function isSpBearAt(i){ ensureBear(); return !!SP_BEAR[i]; }
+function bearCandleColors(){
+  return {upColor:css("--bear-up"),downColor:css("--bear-down"),
+    borderUpColor:css("--bear-up-border"),borderDownColor:css("--bear-down-border"),
+    wickUpColor:css("--bear-up-border"),wickDownColor:css("--bear-down-border")};
+}
+function px2(x){ return (Math.round(x*100)/100).toFixed(2); }
+function bearRegimeInfo(){
+  ensureBear();
+  const rows=ALL.data["S&P 500"], i=rows.length-1;
+  const inBear=i>=0 && !!SP_BEAR[i];
+  let start=i;
+  while(start>0 && !!SP_BEAR[start-1]===inBear) start--;
+  return {
+    inBear, sma:i>=0?SP_SMA200_PRIOR[i]:null,
+    priorClose:i>=1?rows[i-1].c:rows[i].c, priorT:i>=1?rows[i-1].t:rows[i].t,
+    startT:rows[Math.max(start,0)].t, lastClose:rows[i].c, lastT:rows[i].t
+  };
+}
+function bearRegimeItem(){
+  const g=bearRegimeInfo();
+  if(g.sma==null) return "尚無足夠資料計算標普 200 日均線";
+  if(g.inBear) return `熊市（標普前一日收盤 ${px2(g.priorClose)} 低於 200 日均線 ${px2(g.sma)}，自 ${g.startT} 起）`;
+  return `牛市（標普前一日收盤 ${px2(g.priorClose)} 在 200 日均線 ${px2(g.sma)} 之上）`;
+}
+function statusHtml(items){
+  const mark=t=>String(t).replace(/熊市|空手|BOXX/g, m=>`<span class="hl">${m}</span>`);
+  const lis=items.filter(x=>x!=null && x!=="").map(t=>`<li>${mark(t)}</li>`).join("");
+  return `<div class="status-label">目前狀態</div><ol class="status-list">${lis}</ol>`;
+}
+function rallyStatusText(rows, d1, lo, hi){
+  lo=lo==null?4:lo; hi=hi==null?15:hi;
+  if(d1==null) return `等待反彈第一天（第 ${lo} 到 ${hi} 天可能出現漲勢確立）`;
+  const k=rows.length-d1, t=rows[d1].t;
+  if(k<lo) return `${t} 反彈第一天，目前第 ${k} 天，第 ${lo} 到 ${hi} 天可能出現漲勢確立（還要再 ${lo-k} 天進入窗口）`;
+  if(k<hi) return `${t} 反彈第一天，目前第 ${k} 天，第 ${lo} 到 ${hi} 天可能出現漲勢確立（窗口還有 ${hi-k} 天）`;
+  if(k===hi) return `${t} 反彈第一天，目前第 ${k} 天，第 ${lo} 到 ${hi} 天可能出現漲勢確立（今天是窗口最後一天）`;
+  return `${t} 反彈第一天，目前第 ${k} 天，已超過第 ${hi} 天，等待重新起算反彈第一天`;
+}
+function officialRallyItems(rows, off, ftdGain, extra){
+  const items=[];
+  if(!off || !off.inCorr){
+    if(extra) items.push(extra);
+    return items;
+  }
+  let t3;
+  if(off.att==null) t3=`${off.topT} 頭部確立後，等待反彈第一天（第 4 到 ${off.ftdMax||15} 天可能出現漲勢確立）`;
+  else t3=rallyStatusText(rows, off.att, 4, off.ftdMax||15);
+  if(extra) t3+=extra;
+  items.push(t3);
+  if(off.att!=null){
+    const c=nextFtdCond(rows, off.att, {mode:"official", windowLo:4, ftdMax:off.ftdMax, ftdGain, ftdAth:true});
+    if(c) items.push(c);
+  }
+  return items;
+}
 
 function analyze(rows){
   const n = rows.length, last = n-1, res = {dist:[], stall:[]};
@@ -379,9 +461,20 @@ function render(){
   const a = analyze(rows);
   const zero = rows.filter(r=>!r.v).length > rows.length/2;
   document.getElementById("note").textContent = zero ? "這個指數沒有成交量資料，無法判斷出貨日。" : "";
+  ensureBear();
+  const bearOf=r=>!!SP_BEAR_BY_T[r.t];
   fedBg.setData(fedBars(shown.map(r=>r.t)));
-  candle.setData(shown.map(r=>({time:r.t,open:r.o,high:r.h,low:r.l,close:r.c})));
-  vol.setData(shown.map(r=>({time:r.t,value:r.v,color:(r.c>=r.o?css("--rise"):css("--fall"))+"66"})));
+  const ohlc=r=>({time:r.t,open:r.o,high:r.h,low:r.l,close:r.c});
+  const lastBear=shown.length && bearOf(shown.at(-1));
+  candle.setData(shown.filter(r=>!bearOf(r)).map(ohlc));
+  candle.applyOptions({lastValueVisible:!lastBear,priceLineVisible:!lastBear});
+  candleBear.setData(shown.filter(bearOf).map(ohlc));
+  candleBear.applyOptions({...bearCandleColors(),lastValueVisible:!!lastBear,priceLineVisible:!!lastBear});
+  vol.setData(shown.map(r=>{
+    const up=r.c>=r.o, bear=bearOf(r);
+    const col=bear?(up?css("--bear-up"):css("--bear-down")):(up?css("--rise"):css("--fall"));
+    return {time:r.t,value:r.v,color:col+"66"};
+  }));
   ma20S.setData(shown.map((r,k)=>({time:r.t,value:a.ma20[off+k]})).filter(x=>x.value!==null));
   ma50S.setData(shown.map((r,k)=>({time:r.t,value:a.ma50[off+k]})).filter(x=>x.value!==null));
   const m = [];
@@ -410,29 +503,46 @@ function render(){
     else if(x.act==="exit") m.push({time:t,position:"aboveBar",shape:"arrowDown",color:"#ffbf00",text:"出場"});
   });
   m.sort((x,y)=>x.time<y.time?-1:1);
-  candle.setMarkers(m);
+  candle.setMarkers(m.filter(x=>!SP_BEAR_BY_T[x.time]));
+  candleBear.setMarkers(m.filter(x=>!!SP_BEAR_BY_T[x.time]));
 
-  const act = a.dist.filter(d=>d.active);
   { const box=document.getElementById("status");
     const lastOf=act=>[...st.log].reverse().find(x=>act.includes(x.act));
+    const cashTxt=`目前空手（持有 ${cashWord()}）`;
+    let pos;
     if(st.holding){
       const en=lastOf(["enter"]);
       const lab=en ? `${rows[en.i].t} ${en.custom?"快速確立進場":"漲勢確立進場"}` : "自資料起持有";
-      const protTxt=st.prot ? (st.prot.disarmed?"，停損已因創新高取消":"，停損保護中") : "";
-      box.innerHTML=`目前狀態（本指數策略）：${lab}，<b style="color:var(--up)">持有中</b>${protTxt}`;
+      const protTxt=st.prot ? (st.prot.disarmed?"，收盤已高於進場日收盤，無停損機制":"，停損保護中") : "";
+      pos=`${lab}，目前持有中${protTxt}`;
     } else if(st.scanOn){
-      const sp=lastOf(["stop"]);
-      const fastHint=st.att?nextFtdCond(rows, st.att.d1, {mode:"fast", windowLo:2, ftdGain:P.ftdGain, ftdAth:P.ftdAth, low:st.att.low}):"";
-      box.innerHTML=`目前狀態（本指數策略）：${sp?rows[sp.i].t+" 停損，":""}<b style="color:var(--down)">空手</b>` +
-        (st.att ? `；${rows[st.att.d1].t} 反彈第一天，目前第 ${rows.length-st.att.d1} 天，等待快速買回` : "；等待反彈第一天後快速買回") +
-        (fastHint?`<div class="rally">${fastHint}</div>`:"");
+      const spx=lastOf(["stop"]);
+      pos=`${spx?rows[spx.i].t+" 停損，":""}${cashTxt}`;
     } else {
       const ex=lastOf(["exit","revert"]);
-      const offHint=a.att!==null?nextFtdCond(rows, a.att, {mode:"official", windowLo:4, ftdMax:P.ftdMax, ftdGain:P.ftdGain, ftdAth:P.ftdAth}):"";
-      box.innerHTML=`目前狀態（本指數策略）：${ex?rows[ex.i].t+" 頭部確立後空手，":""}<b style="color:var(--down)">空手</b>` +
-        (a.att!==null ? `；${rows[a.att].t} 反彈第一天，目前第 ${rows.length-a.att} 天，觀察中（第 4 到 ${P.ftdMax} 天可能出現漲勢確立）` : "；等待官方漲勢確立") +
-        (offHint?`<div class="rally">${offHint}</div>`:"");
-    } }
+      pos=`${ex?rows[ex.i].t+" 頭部確立，":""}${cashTxt}`;
+    }
+    const items=[bearRegimeItem(), pos];
+    if(!st.holding){
+      if(st.scanOn){
+        if(!st.att) items.push("等待反彈第一天後快速買回");
+        else {
+          const k=rows.length-st.att.d1, t=rows[st.att.d1].t, lo=2;
+          items.push(k<lo
+            ? `${t} 反彈第一天，目前第 ${k} 天，還要再 ${lo-k} 天（從第 ${lo} 天起）才可能快速買回`
+            : `${t} 反彈第一天，目前第 ${k} 天，從第 ${lo} 天起即可能快速買回`);
+          const c=nextFtdCond(rows, st.att.d1, {mode:"fast", windowLo:2, ftdGain:P.ftdGain, ftdAth:P.ftdAth, low:st.att.low});
+          if(c) items.push(c);
+        }
+      } else {
+        const lastCyc=a.cycles.at(-1);
+        const inCorr=!!(lastCyc && lastCyc.ftd===null);
+        const off={inCorr, att:a.att, topT:inCorr&&lastCyc?rows[lastCyc.top].t:null, ftdMax:P.ftdMax};
+        officialRallyItems(rows, off, P.ftdGain).forEach(x=>items.push(x));
+      }
+    }
+    box.innerHTML=statusHtml(items);
+  }
   const fmt=x=>(x>=0?"+":"")+x.toFixed(2)+"%";
   { const b0=baseIdx(rows), last=rows[rows.length-1], yA=document.getElementById("ytdA"), yB=document.getElementById("ytdB"), BL=baseLabel(rows);
     if(rows.length>2){ const base=rows[b0], chg=(last.c/base.c-1)*100;
@@ -443,7 +553,7 @@ function render(){
       const win=x=>x.s>=x.h?"贏過持有":"輸給持有";
       const cnt=(act,b)=>st.log.filter(x=>x.act===act && x.i>b).length;
       const fast=b=>st.log.filter(x=>x.act==="enter" && x.custom && x.i>b).length;
-      yB.innerHTML=`照本指數訊號進出（頭部確立出場、漲勢確立或停損後快速買回進場；收盤低於進場日 2% 當天停損，創新高後取消）：自 ${BL} 策略 ${col(r1.s)} vs 持有 ${col(r1.h)}，${win(r1)}，最大回撤 ${r1.dd.toFixed(2)}%，進場 ${r1.tr} 次、停損 ${cnt("stop",b0)} 次、快速買回 ${fast(b0)} 次；${fullLabel(rows)}（以 ${rows[bF].t} 收盤為基準）策略 ${col(r5.s)} vs 持有 ${col(r5.h)}，${win(r5)}，最大回撤 ${r5.dd.toFixed(2)}%，進場 ${r5.tr} 次、停損 ${cnt("stop",bF)} 次、快速買回 ${fast(bF)} 次。目前${st.inpos[rows.length-1]?"持有中":"空手"}　<span style="color:var(--mute)">不計手續費與指數股息。空手期間改持有 BOXX（2007/5 BIL 上市前以三個月期國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替），與最佳策略相同。這是本指數自己的策略，與「最佳策略」分頁分開。</span>`;
+      yB.innerHTML=`照本指數訊號進出（頭部確立出場、漲勢確立或停損後快速買回進場；收盤低於進場日 2% 當天停損，收盤高於進場日收盤後取消）：自 ${BL} 策略 ${col(r1.s)} vs 持有 ${col(r1.h)}，${win(r1)}，最大回撤 ${r1.dd.toFixed(2)}%，進場 ${r1.tr} 次、停損 ${cnt("stop",b0)} 次、快速買回 ${fast(b0)} 次；${fullLabel(rows)}（以 ${rows[bF].t} 收盤為基準）策略 ${col(r5.s)} vs 持有 ${col(r5.h)}，${win(r5)}，最大回撤 ${r5.dd.toFixed(2)}%，進場 ${r5.tr} 次、停損 ${cnt("stop",bF)} 次、快速買回 ${fast(bF)} 次。目前${st.inpos[rows.length-1]?"持有中":"空手"}　<span style="color:var(--mute)">不計手續費與指數股息。空手期間改持有 BOXX（2007/5 BIL 上市前以三個月期國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替），與最佳策略相同。這是本指數自己的策略，與「最佳策略」分頁分開。</span>`;
     } else { yA.textContent=""; yB.textContent=""; } }
   document.getElementById("tops").innerHTML = a.cycles.map((c,idx)=>{
     if(c.top<off) return "";
@@ -452,6 +562,7 @@ function render(){
     const f=rows[c.ftd], end=nxt?rows[nxt.top]:rows[rows.length-1], chg=(end.c/f.c-1)*100;
     return `<tr><td>${top.t}</td><td>${c.cause.join("＋")}</td><td>${top.c.toLocaleString()}</td><td>${rows[c.d1].t}</td><td>${f.t}</td><td>${f.c.toLocaleString()}</td><td>${nxt?end.t:"尚未出現"}</td><td style="color:${chg>=0?css("--rise"):css("--fall")}">${fmt(chg)}${nxt?"":"（至今）"}</td></tr>`;
   }).reverse().join("") || '<tr><td colspan="8" style="text-align:center;color:var(--mute)">這段期間沒有出現過</td></tr>';
+  const act = a.dist.filter(d=>d.active);
   document.getElementById("rows").innerHTML = act.slice().reverse().map(d=>{
     const r=rows[d.i];
     return `<tr><td>${r.t}</td><td>${d.pct.toFixed(2)}%</td><td>${r.c.toLocaleString()}</td><td>${d.age}</td><td>${d.rallyPct.toFixed(2)}%</td></tr>`;
@@ -525,7 +636,7 @@ function rotEvents(){
   };
   ROT_EV={...S,nq,pmaxSp,spOff:packOff(a,sp),nqOff:packOff(b,nqRows)}; return ROT_EV;
 }
-// 目前頁面最佳策略呼叫 rotation(base, lev2, true, true, true)：2% 停損、創新高解除、停損後不追高快速再確立（不得高于停損價；官方確立仍可買回）；keepScanOnTop 時，停損後空手遇到標普頭部不改回官方確立，繼續快速買回。useStop/noChase/keepScanOnTop 仍可單獨關閉以重現舊版規則。
+// 目前頁面最佳策略呼叫 rotation(base, lev2, true, true, true)：2% 停損、收盤高於進場日收盤後取消、停損後不追高快速再確立（不得高于停損價；官方確立仍可買回）；keepScanOnTop 時，停損後空手遇到標普頭部不改回官方確立，繼續快速買回。另依標普前一日收盤是否低於 200 日均線判斷熊市；熊市期間不用快速買回，只等官方漲勢確立。useStop/noChase/keepScanOnTop 仍可單獨關閉以重現舊版規則。
 function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false){
   const sp=ALL.data["S&P 500"], n=sp.length, E=rotEvents(), nq=E.nq, T=R.tp/100;
   const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
@@ -580,7 +691,7 @@ function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false)
       }
     }
     const custom=(scanOn && st==="cash") ? scanDay(i) : null;
-    const customOk=custom && !(noChase && lastStopPx!=null && nq[i]>lastStopPx);
+    const customOk=custom && !isSpBearAt(i) && !(noChase && lastStopPx!=null && nq[i]>lastStopPx);
     if((E.spFtd.has(i) || customOk) && st!=="N"){
       const isCustom=!!(customOk && !E.spFtd.has(i));
       const why=!isCustom ? "S&P 500 漲勢確立"
@@ -602,7 +713,7 @@ function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false)
     if(st==="N" && L>1 && legv-1>=T){ L=1; add(i,"tp",from,"Nasdaq（一倍）",`兩倍部位自進場上漲 ${R.tp}%`); }
   }
   let pk=0, dd=0; vals.forEach(x=>{pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1);});
-  return {vals, log, ret:(vals.at(-1)-1)*100, dd:dd*100, sw, stopN, state:st, L, nq, scanOn, att, lastStopPx};
+  return {vals, log, ret:(vals.at(-1)-1)*100, dd:dd*100, sw, stopN, state:st, L, nq, scanOn, att, lastStopPx, prot};
 }
 function nextFtdCond(rows, d1, opts){
   if(d1==null || !rows || !rows.length) return "";
@@ -621,7 +732,7 @@ function nextFtdCond(rows, d1, opts){
   let ath=-Infinity; for(let i=0;i<n;i++) ath=Math.max(ath, rows[i].c);
   const low=(opts.low!=null)?opts.low:Math.min(rows[d1].l, rows[d1-1].l);
   const gainTxt=String(gain);
-  const verb=isFast?"快速買回":"確立";
+  const verb=isFast?"快速買回":"漲勢確立";
   let s=`下一個交易日要${verb}，需同時符合：收盤在 ${thresh.toFixed(2)} 以上（比前一天收盤 ${last.c.toFixed(2)} 漲 ${gainTxt}%）`;
   if(opts.ftdAth!==false && P.ftdAth) s+=`，或收盤創歷史新高（${ath.toFixed(2)} 以上）`;
   s+=`；成交量大於前一天的 ${(last.v/1e8).toFixed(2)} 億股；盤中沒有跌破反彈低點 ${low.toFixed(2)}（跌破的話，反彈重新起算）。`;
@@ -674,9 +785,13 @@ function bestEntryReminder(res){
     else parts.push("那斯達克買入指標（官方漲勢確立）：目前沒有進行中的修正，等待頭部後的漲勢確立");
   }
   if(cash && res.scanOn){
-    const d1=res.att?res.att.d1:null;
-    const w=rallyLine(sp, d1, {mode:"fast", windowLo:2, ftdGain:FTD_DEFAULT["S&P 500"], noChasePx:res.lastStopPx});
-    parts.push("標普買入指標（停損後快速買回）："+w);
+    if(isSpBearAt(sp.length-1)){
+      parts.push("標普買入指標（停損後快速買回）：目前標普前一日收盤低於 200 日均線，先不用快速買回，只等官方漲勢確立。");
+    } else {
+      const d1=res.att?res.att.d1:null;
+      const w=rallyLine(sp, d1, {mode:"fast", windowLo:2, ftdGain:FTD_DEFAULT["S&P 500"], noChasePx:res.lastStopPx});
+      parts.push("標普買入指標（停損後快速買回）："+w);
+    }
   }
   return parts;
 }
@@ -704,6 +819,64 @@ function stopLog(){ return stratLog().stops; }
 function holdStats(rows, base){
   let pk=0, dd=0; for(let i=base;i<rows.length;i++){ const x=rows[i].c/rows[base].c; pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); }
   return {ret:(rows.at(-1).c/rows[base].c-1)*100, dd:dd*100};
+}
+function bestStatusItems(res, opts){
+  opts=opts||{};
+  const sp=ALL.data["S&P 500"], nq=ALL.data["Nasdaq"], E=rotEvents();
+  const last=res.log.at(-1);
+  const cashNm=cashWord();
+  const why=last?`${sp[last.i].t} ${last.why}，`:"";
+  let pos;
+  if(opts.lev2){
+    const posNow=opts.posNow || cashNm;
+    const sw=opts.lastSwitch;
+    const swTxt=sw?`${sp[sw.i].t} ${sw.why}，`:why;
+    if(posNow===cashNm || res.state==="cash") pos=`${swTxt||why}目前空手（持有 ${cashNm}）`;
+    else if(posNow==="VOO") pos=`${swTxt||why}目前持有 VOO`;
+    else if(posNow==="QLD") pos=`${swTxt||why}目前持有 QLD（2 倍）。隔日若那斯達克收盤跌破 200 日線、200 日線近 20 日漲幅不再大於 1%，或 RSI14 超過 75，則改回 QQQ`;
+    else if(posNow==="QQQ") pos=`${swTxt||why}目前持有 QQQ（1 倍）。需前一日收盤同時滿足收盤在 200 日線上、200 日線近 20 日上漲超過 1%、RSI14 不超過 65，隔日才改持 QLD`;
+    else pos=`${swTxt||why}目前持有 ${posNow}`;
+  }else if(res.state==="cash"){
+    pos=`${why}目前空手（持有 ${cashNm}）`;
+  }else if(res.state==="N"){
+    const prot=res.prot ? (res.prot.disarmed?"，收盤已高於進場日收盤，無停損機制":"，停損保護中") : "";
+    pos=`${why}目前持有 Nasdaq 100%${prot}`;
+  }else if(res.state==="S"){
+    pos=`${why}目前持有 S&P 500 100%`;
+  }else{
+    pos="目前持有 S&P 500 100%（尚未出現訊號）";
+  }
+  const items=[bearRegimeItem(), pos];
+  const inN=res.state==="N";
+  const cash=res.state==="cash";
+  const inS=res.state==="S"||res.state==="init";
+  if(inN){
+    items.push("目前已持有 Nasdaq，不必等待買入訊號。");
+    return items;
+  }
+  const bearNote=(cash && res.scanOn && isSpBearAt(sp.length-1))
+    ? "因目前為熊市，停損後快速買回暫停，只等官方漲勢確立。"
+    : "";
+  if(cash || inS){
+    const extra=bearNote?(cash?" "+bearNote:""):"";
+    const spItems=officialRallyItems(sp, E.spOff, FTD_DEFAULT["S&P 500"], extra||undefined);
+    if(spItems.length) spItems.forEach((t,i)=>items.push(inS? (i===0||!/^下一個交易日/.test(t)?"標普："+t:t) : t));
+    else if(cash && !E.spOff.inCorr) items.push("目前沒有進行中的修正，等待下一次頭部後的漲勢確立。"+(bearNote?" "+bearNote:""));
+  }
+  if(inS){
+    const nqItems=officialRallyItems(nq, E.nqOff, FTD_DEFAULT["Nasdaq"]);
+    if(nqItems.length) nqItems.forEach((t,i)=>items.push((i===0||!/^下一個交易日/.test(t)?"那斯達克："+t:t)));
+    else items.push("那斯達克：目前沒有進行中的修正，等待頭部後的漲勢確立");
+  }
+  if(cash && res.scanOn && !isSpBearAt(sp.length-1)){
+    const d1=res.att?res.att.d1:null;
+    items.push(d1?rallyStatusText(sp, d1, 2, 15).replace("可能出現漲勢確立","可能快速買回"):"等待反彈第一天後快速買回");
+    if(d1){
+      const c=nextFtdCond(sp, d1, {mode:"fast", windowLo:2, ftdGain:FTD_DEFAULT["S&P 500"], noChasePx:res.lastStopPx});
+      if(c) items.push(c);
+    }
+  }
+  return items;
 }
 function renderRot(){
   applyCashWording();
@@ -740,9 +913,7 @@ function renderRot(){
   document.getElementById("rlegStop").style.display="";
   document.getElementById("rlegTp").style.display=R.lev2?"":"none";
   rchart.timeScale().fitContent();
-  const fmtPos=m=>m.state==="cash"?cashWord():m.state==="S"?"S&P 500 100%":m.state==="N"?`Nasdaq 100%${R.lev2?(m.L>1?"（兩倍）":"（一倍）"):""}`:"S&P 500 100%（尚未出現訊號）";
-  const last=main5.log.at(-1);
-  document.getElementById("rstate").innerHTML=`目前配置：<b>${fmtPos(main5)}</b>${last?`（自 ${sp[last.i].t} ${last.why}）`:""}`+rallyHtml(bestEntryReminder(best5));
+  document.getElementById("rstate").innerHTML=statusHtml(bestStatusItems(best5, {lev2:false}));
   const line=(lab,a,b)=>`${lab}：${BL} 至今 ${col(a.ret)}（最大回撤 ${a.dd.toFixed(2)}%），${FL} ${col(b.ret)}（最大回撤 ${b.dd.toFixed(2)}%）`;
   document.getElementById("rsumA").innerHTML=`<b style="color:var(--stop-line)">最佳策略 1 倍</b>：${BL} 至今 ${col(best25.ret)}（最大回撤 ${best25.dd.toFixed(2)}%），${FL} ${col(best5.ret)}（最大回撤 ${best5.dd.toFixed(2)}%），切換 ${best25.sw} 次（停損 ${best25.stopN} 次）／ ${best5.sw} 次（停損 ${best5.stopN} 次）`;
   document.getElementById("rsumB").innerHTML=[
@@ -750,7 +921,7 @@ function renderRot(){
     line("單純持有 S&P 500",hs25,hs5), line("單純持有 Nasdaq",hn25,hn5),
     `<span style="color:var(--mute)">圖從 ${sp[pF].t} 開始畫，所有曲線皆以 ${sp[bF].t} 收盤為 100；${FL}以 ${sp[bF].t} 收盤為基準${pF>bF?"（之前的資料只用來算均線與訊號）":""}；${BL} 至今以 ${sp[b25].t} 收盤為基準，策略從起算日起手 100% S&P 500，直到第一個訊號</span>`
   ].filter(Boolean).join("<br>");
-  document.getElementById("rtableCap").textContent = "切換明細：最佳策略（含 2% 停損與停損後不追高；停損列已標示）";
+  document.getElementById("rtableCap").textContent = "切換明細：最佳策略（含 2% 停損、停損後不追高與熊市判斷；停損列已標示）";
   document.getElementById("rtable").innerHTML=main25.log.slice().reverse().map(x=>{
     const isStop=x.act==="stop";
     const toCell=isStop?`<b style="color:var(--fall)">${x.to}（停損）</b>`:`<b style="color:${ROT_ACT[x.act].color()}">${x.to}</b>`;
@@ -787,7 +958,7 @@ function renderRot(){
   const spTrTot=(eqSp.at(-1)/eqSp[bF]-1)*100;
   const nqBase=Math.max(fullIdx(nqIdxSt.rows),0);
   const nqTrTot=(eqNq.at(-1)/eqNq[nqBase]-1)*100;
-  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損與快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回）。該年最高報酬的欄位以半透明黃星標示（含「最佳策略 2 倍」，並列時一併標示）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。";
+  document.getElementById("ryearCap").textContent = "每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有；標普進出、那斯達克進出是各指數分頁自己的策略（含 2% 停損與快速買回，空手期間持有 BOXX）。最佳策略欄是網站目前的輪動規則（含 2% 停損，以及停損後不追高：快速買回只在那斯達克收盤不高于停損價時才准許，等待期間即使出現標普頭部仍可用快速買回，官方確立日也可買回；另依標普前一日收盤是否低於 200 日均線判斷熊市，熊市期間不用快速買回，只等官方漲勢確立）。該年最高報酬的欄位以半透明黃星標示（含「最佳策略 2 倍」，並列時一併標示）。兩倍欄一律用兩倍模式（停利 "+R.tp+"%，與上方勾選無關）。";
   const yKeys=["spHold","nqHold","spTr","nqTr","one","two"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1022,10 +1193,7 @@ function renderLev2(){
   lchart.timeScale().fitContent();
   const last=two5.switches.at(-1);
   const posNow=two5.hold || (last?last.to:cashWord());
-  const holdNote=posNow==="QLD"?`<div class="rally">目前為 2 倍（QLD）。隔日若那斯達克收盤跌破 200 日線、200 日線近 20 日漲幅不再大於 1%，或 RSI14 超過 75，則改回 QQQ。</div>`
-    :posNow==="QQQ"?`<div class="rally">目前為 1 倍（QQQ）。需前一日收盤同時滿足收盤在 200 日線上、200 日線近 20 日上漲超過 1%、RSI14 不超過 65，隔日才改持 QLD。</div>`
-    :"";
-  document.getElementById("lstate").innerHTML=`目前配置：<b style="color:${lev2HoldColor(posNow)}">${posNow}</b>${last?`（自 ${sp[last.i].t} ${last.why}）`:""}`+holdNote+rallyHtml(bestEntryReminder(two5.one));
+  document.getElementById("lstate").innerHTML=statusHtml(bestStatusItems(two5.one, {lev2:true, posNow, lastSwitch:last, sp}));
   const wrTxt=two=>{
     if(!two.epN) return "尚未出現 2 倍區間";
     const win=two.eps.filter(e=>e.r2>e.r1).length;
@@ -1067,7 +1235,7 @@ function renderLev2(){
       two:(two5.vals[end-bF]/two5.vals[start-bF]-1)*100
     });
   }
-  document.getElementById("lyearCap").textContent="每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有，最佳策略是 1 倍輪動（停損後不追高），最佳2倍槓桿策略是在同一套部位上擇時用 2 倍（進場要三個條件，出場改為 RSI14 超過 75 或均線條件失效；模型：2×那斯達克日報酬 − 年費 0.95%）。該年最高報酬的欄位以半透明黃星標示（並列時一併標示）。";
+  document.getElementById("lyearCap").textContent="每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有，最佳策略是 1 倍輪動（停損後不追高，並含熊市判斷），最佳2倍槓桿策略是在同一套部位上擇時用 2 倍（進場要三個條件，出場改為 RSI14 超過 75 或均線條件失效；模型：2×那斯達克日報酬 − 年費 0.95%）。該年最高報酬的欄位以半透明黃星標示（並列時一併標示）。";
   const yKeys=["spHold","nqHold","one","two"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1109,6 +1277,7 @@ function build(){
   candle = chart.addCandlestickSeries({upColor:css("--rise"),downColor:css("--fall"),
     borderUpColor:css("--rise"),borderDownColor:css("--fall"),wickUpColor:css("--rise"),wickDownColor:css("--fall")});
   candle.priceScale().applyOptions({scaleMargins:{top:0.08,bottom:0.25}});
+  candleBear = chart.addCandlestickSeries({...bearCandleColors(),lastValueVisible:false,priceLineVisible:false});
   ma20S = chart.addLineSeries({color:css("--stall"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
   ma50S = chart.addLineSeries({color:css("--ftd"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
   vol = chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"vol"});
