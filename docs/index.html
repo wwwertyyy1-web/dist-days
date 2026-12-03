@@ -45,13 +45,14 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}
 .scroll-y thead{position:sticky;top:0;z-index:5;background:var(--panel)}
 .scroll-y thead th{background:var(--panel);box-shadow:0 1px 0 var(--line),0 -12px 0 8px var(--panel)}
 #ryears tr.total td,#lyears tr.total td{font-weight:700;border-top:2px solid var(--line)}
-#ryears td.best-yr b,#lyears td.best-yr b{position:relative;display:inline-block;z-index:1}
-#ryears td.best-yr b::before,#lyears td.best-yr b::before{content:"★";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:1.85em;line-height:1;color:#ffc400;opacity:.4;pointer-events:none;z-index:-1}
+#ryears td.best-yr b,#lyears td.best-yr b,#byears td.best-yr b{position:relative;display:inline-block;z-index:1}
+.b21-star{color:#f5c518}
+#ryears td.best-yr b::before,#lyears td.best-yr b::before,#byears td.best-yr b::before{content:"★";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:1.85em;line-height:1;color:#ffc400;opacity:.4;pointer-events:none;z-index:-1}
 h2{font-size:16px;margin:22px 0 8px}
 .hint{color:var(--mute);font-size:13px;margin:-4px 0 8px}
 #note{color:var(--up);font-size:13px;margin-bottom:10px}
-#rstate,#lstate,#status{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.65}
-#rstate .rally,#lstate .rally,#status .rally{margin-top:4px;line-height:1.55;white-space:normal}
+#rstate,#lstate,#bstate,#status{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.65}
+#rstate .rally,#lstate .rally,#bstate .rally,#status .rally{margin-top:4px;line-height:1.55;white-space:normal}
 .status-label{margin:0 0 4px;font-size:16px;font-weight:600}
 .status-list{margin:0 0 2px;padding-left:1.55em;font-size:16px;font-weight:600;color:var(--ink);line-height:1.6}
 .status-list li,.status-list li *{font-size:inherit;font-weight:inherit;line-height:inherit}
@@ -91,13 +92,13 @@ h2{font-size:16px;margin:22px 0 8px}
   <div class="params" id="params"></div>
   <h2>頭部確立與漲勢確立</h2>
   <div id="ytd" style="font-size:14px;margin:-2px 0 8px">自 <input type="date" class="baseDate" value="2025-01-01" aria-label="累計漲跌起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><span id="ytdA"></span><div id="ytdB"></div></div>
-  <div class="scroll"><table>
+  <div class="scroll scroll-y"><table>
     <thead><tr><th>頭部確立日期</th><th>觸發條件</th><th>收盤</th><th>反彈第一天</th><th>漲勢確立日期</th><th>收盤</th><th>下一個頭部確立日</th><th>漲勢確立後漲跌</th></tr></thead>
     <tbody id="tops"></tbody>
   </table></div>
   <div class="hint" id="extraTops" style="margin-top:8px"></div>
   <h2>目前有效的出貨日</h2>
-  <div class="scroll"><table>
+  <div class="scroll scroll-y"><table>
     <thead><tr><th>日期</th><th>單日跌幅</th><th>收盤</th><th>距今交易日</th><th>此後最大漲幅</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
@@ -108,7 +109,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <div class="legend" id="rlegend">
       <span><i style="background:#1a73e8"></i>S&amp;P 500（<span class="firstLbl">2021/11/24</span> = 100）</span>
       <span><i style="background:var(--ftd)"></i>Nasdaq（<span class="firstLbl">2021/11/24</span> = 100）</span>
-      <span id="rlegStratStopItem"><i style="background:var(--stop-line)"></i><span id="rlegStratStop">最佳策略</span></span>
+      <span id="rlegStratStopItem"><i style="background:var(--stop-line)"></i><span id="rlegStratStop">保守策略</span></span>
       <span><b style="color:var(--ftd)">▲</b> 換進那斯達克</span>
       <span><b style="color:#1a73e8">▼</b> 換成標普</span>
       <span id="rlegCash"><b style="color:var(--fall)">■</b> 換成 BOXX</span>
@@ -118,8 +119,8 @@ h2{font-size:16px;margin:22px 0 8px}
       <span><i class="band" style="background:var(--fed-cut)"></i>藍＝降息循環（第一次降息至第一次升息前）</span>
     </div>
     <div class="params" id="rparams"></div>
-    <h2>最佳策略結果</h2>
-    <div id="rsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="最佳策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="rsumA" style="margin-top:4px"></div><div id="rsumB"></div></div>
+    <h2>保守策略結果</h2>
+    <div id="rsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="保守策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="rsumA" style="margin-top:4px"></div><div id="rsumB"></div></div>
     <div class="hint" id="rcashNote" style="display:none"></div>
     <div class="hint" id="rtableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600"></div>
     <div class="scroll scroll-y"><table>
@@ -129,7 +130,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <h2>每年報酬</h2>
     <div class="hint" id="ryearCap" style="display:none"></div>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>標普進出</th><th>那斯達克進出</th><th>最佳策略</th><th>最佳策略 2 倍</th><th>牛2熊1</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>標普進出</th><th>那斯達克進出</th><th>保守策略</th><th>保守策略 2 倍</th><th><span class="b21-star">★</span>牛2熊1策略</th></tr></thead>
       <tbody id="ryears"></tbody>
     </table></div>
   </div>
@@ -139,9 +140,9 @@ h2{font-size:16px;margin:22px 0 8px}
     <div class="legend" id="llegend">
       <span><i style="background:#1a73e8"></i>S&amp;P 500（<span class="firstLbl">2021/11/24</span> = 100）</span>
       <span><i style="background:var(--ftd)"></i>Nasdaq（<span class="firstLbl">2021/11/24</span> = 100）</span>
-      <span><i style="background:var(--stop-line)"></i>最佳策略</span>
-      <span><i style="background:var(--lev2-line)"></i>最佳2倍槓桿策略</span>
-      <span><i style="background:var(--b21-line)"></i>牛2熊1</span>
+      <span><i style="background:var(--stop-line)"></i>保守策略</span>
+      <span><i style="background:var(--lev2-line)"></i>2倍槓桿策略</span>
+      <span><i style="background:var(--b21-line)"></i><span class="b21-star">★</span>牛2熊1策略</span>
       <span><b style="color:#4cc3ff">▲</b> QQQ</span>
       <span><b style="color:#ffa040">▲</b> QLD</span>
       <span><b style="color:#7ab8ff">▼</b> VOO</span>
@@ -150,8 +151,8 @@ h2{font-size:16px;margin:22px 0 8px}
       <span><i class="band" style="background:var(--fed-hike)"></i>橙＝聯準會升息循環</span>
       <span><i class="band" style="background:var(--fed-cut)"></i>藍＝降息循環</span>
     </div>
-    <h2>最佳2倍槓桿策略結果</h2>
-    <div id="lsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="最佳2倍槓桿策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="lsumA" style="margin-top:4px"></div><div id="lsumB"></div></div>
+    <h2>2倍槓桿策略結果</h2>
+    <div id="lsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="2倍槓桿策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="lsumA" style="margin-top:4px"></div><div id="lsumB"></div></div>
     <div class="hint cashNote" id="lcashNote" style="display:none"></div>
     <div class="hint" id="ltableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600">切換明細</div>
     <div class="scroll scroll-y"><table>
@@ -166,8 +167,44 @@ h2{font-size:16px;margin:22px 0 8px}
     <h2>每年報酬</h2>
     <div class="hint" id="lyearCap" style="display:none"></div>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>最佳策略</th><th>最佳2倍槓桿策略</th><th>牛2熊1</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th><span class="b21-star">★</span>牛2熊1策略</th></tr></thead>
       <tbody id="lyears"></tbody>
+    </table></div>
+  </div>
+  <div id="b21View" style="display:none">
+    <div id="bstate"></div>
+    <div id="bchart" style="height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px"></div>
+    <div class="legend" id="blegend">
+      <span><i style="background:#1a73e8"></i>S&amp;P 500（<span class="firstLbl">2021/11/24</span> = 100）</span>
+      <span><i style="background:var(--ftd)"></i>Nasdaq（<span class="firstLbl">2021/11/24</span> = 100）</span>
+      <span><i style="background:var(--stop-line)"></i>保守策略</span>
+      <span><i style="background:var(--lev2-line)"></i>2倍槓桿策略</span>
+      <span><i style="background:var(--b21-line)"></i><span class="b21-star">★</span>牛2熊1策略</span>
+      <span><b style="color:#4cc3ff">▲</b> QQQ</span>
+      <span><b style="color:#ffa040">▲</b> QLD</span>
+      <span><b style="color:#7ab8ff">▼</b> VOO</span>
+      <span id="blegCash"><b style="color:#ff6b6b">▼</b> 換成 BOXX</span>
+      <span id="blegStop"><b style="color:#ff6b6b">▼</b> 停損換成<span class="cashWord"> BOXX</span></span>
+      <span><i class="band" style="background:var(--fed-hike)"></i>橙＝聯準會升息循環</span>
+      <span><i class="band" style="background:var(--fed-cut)"></i>藍＝降息循環</span>
+    </div>
+    <h2><span class="b21-star">★</span>牛2熊1策略結果</h2>
+    <div id="bsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="★牛2熊1策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="bsumA" style="margin-top:4px"></div><div id="bsumB"></div></div>
+    <div class="hint" id="btableCap" style="margin:10px 0 6px;color:var(--ink);font-weight:600">切換明細</div>
+    <div class="scroll scroll-y"><table>
+      <thead><tr><th>日期</th><th>從</th><th>換到</th><th>原因</th><th>S&amp;P 500 收盤</th><th>Nasdaq 收盤</th><th>策略淨值（<span class="baseLbl">2025/1/1</span> = 100）</th></tr></thead>
+      <tbody id="btable"></tbody>
+    </table></div>
+    <div class="hint" id="bregCap" style="margin:16px 0 6px;color:var(--ink);font-weight:600">牛熊切換</div>
+    <div class="scroll scroll-y"><table>
+      <thead><tr><th>日期</th><th>改為</th><th>當時持有</th><th>之後跟哪一套</th></tr></thead>
+      <tbody id="bregs"></tbody>
+    </table></div>
+    <h2>每年報酬</h2>
+    <div class="hint" id="byearCap" style="display:none"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th><span class="b21-star">★</span>牛2熊1策略</th></tr></thead>
+      <tbody id="byears"></tbody>
     </table></div>
   </div>
 </main>
@@ -348,7 +385,7 @@ function ensureBear(){
   }
 }
 function isSpBearAt(i){ ensureBear(); return !!SP_BEAR[i]; }
-// 最佳策略：標普頭部確立時，若收盤仍在 200 日均線之上且距離 ≤ 4%，先延後出場；等到收盤跌破 200 日均線才換成 BOXX。若期間先出現漲勢確立，這次頭部取消。只延後標普頭部，Nasdaq 頭部不變。
+// 保守策略：標普頭部確立時，若收盤仍在 200 日均線之上且距離 ≤ 4%，先延後出場；等到收盤跌破 200 日均線才換成 BOXX。若期間先出現漲勢確立，這次頭部取消。只延後標普頭部，Nasdaq 頭部不變。
 const SP_TOP_DELAY_PCT=4;
 function spNearAbove200(i){
   ensureBear();
@@ -647,6 +684,10 @@ function applyCashWording(){
   if(lleg) lleg.innerHTML=`<b style="color:#ff6b6b">▼</b> ${phrase}`;
   const llegs=document.getElementById("llegStop");
   if(llegs) llegs.innerHTML=`<b style="color:#ff6b6b">▼</b> ${stopPhrase}`;
+  const bleg=document.getElementById("blegCash");
+  if(bleg) bleg.innerHTML=`<b style="color:#ff6b6b">▼</b> ${phrase}`;
+  const blegs=document.getElementById("blegStop");
+  if(blegs) blegs.innerHTML=`<b style="color:#ff6b6b">▼</b> ${stopPhrase}`;
   document.querySelectorAll(".cashWord").forEach(el=>el.textContent=has?" BOXX":"現金");
   document.querySelectorAll(".cashHint").forEach(el=>el.textContent=has?"現金部位改持有 BOXX（2007/5 BIL 上市前以三個月期美國國庫券利率代替；2022/12 BOXX 上市前以 BIL 代替，用還原收盤把配息算進去）。":"現金利息以 0% 計。");
   document.querySelectorAll(".cashNote, #rcashNote").forEach(note=>{ note.style.display=has?"":"none"; });
@@ -675,7 +716,7 @@ function rotEvents(){
   };
   ROT_EV={...S,nq,pmaxSp,spOff:packOff(a,sp),nqOff:packOff(b,nqRows)}; return ROT_EV;
 }
-// 目前頁面最佳策略呼叫 rotation(base, lev2, true, true, true)：2% 停損、連續 2 天收盤高於進場日收盤後取消、停損後不追高快速再確立（不得高于停損價；官方確立仍可買回）；keepScanOnTop 時，停損後空手遇到標普頭部不改回官方確立，繼續快速買回。另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市；熊市期間不用快速買回，只等官方漲勢確立。標普頭部確立若收盤仍在 200 日均線之上且距離 ≤ SP_TOP_DELAY_PCT，先延後出場，等到跌破 200 日均線才換成 BOXX；若期間先出現漲勢確立則取消這次頭部。只延後標普頭部。useStop/noChase/keepScanOnTop 仍可單獨關閉以重現舊版規則。
+// 目前頁面保守策略呼叫 rotation(base, lev2, true, true, true)：2% 停損、連續 2 天收盤高於進場日收盤後取消、停損後不追高快速再確立（不得高于停損價；官方確立仍可買回）；keepScanOnTop 時，停損後空手遇到標普頭部不改回官方確立，繼續快速買回。另依標普當日收盤是否低於其 200 日均線（含當天）判斷熊市；熊市期間不用快速買回，只等官方漲勢確立。標普頭部確立若收盤仍在 200 日均線之上且距離 ≤ SP_TOP_DELAY_PCT，先延後出場，等到跌破 200 日均線才換成 BOXX；若期間先出現漲勢確立則取消這次頭部。只延後標普頭部。useStop/noChase/keepScanOnTop 仍可單獨關閉以重現舊版規則。
 function rotation(base, lev2, useStop=false, noChase=false, keepScanOnTop=false){
   const sp=ALL.data["S&P 500"], n=sp.length, E=rotEvents(), nq=E.nq, T=R.tp/100;
   const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
@@ -967,17 +1008,17 @@ function renderRot(){
   rStrat.setData(main5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
   const mkMarkers=log=>log.map(x=>{ const m=ROT_ACT[x.act]; return {time:sp[x.i].t,position:m.pos,shape:m.shape,color:m.color(),text:m.text}; });
   rStrat.setMarkers(mkMarkers(main5.log));
-  document.getElementById("rlegStratStop").textContent=R.lev2?`最佳策略（兩倍停利 ${R.tp}%）`:"最佳策略";
+  document.getElementById("rlegStratStop").textContent=R.lev2?`保守策略（兩倍停利 ${R.tp}%）`:"保守策略";
   document.getElementById("rlegStop").style.display="";
   document.getElementById("rlegTp").style.display=R.lev2?"":"none";
   rchart.timeScale().fitContent();
   document.getElementById("rstate").innerHTML=statusHtml(bestStatusItems(best5, {lev2:false}));
   const oneY=best5, twoY=best2_5, b21Y=bull2bear1(bF);
   const line=(lab,a,b)=>`${lab}：${BL} 至今 ${col(a.ret)}（最大回撤 ${a.dd.toFixed(2)}%），${FL} ${col(b.ret)}（最大回撤 ${b.dd.toFixed(2)}%）`;
-  document.getElementById("rsumA").innerHTML=`<b style="color:var(--stop-line)">最佳策略 1 倍</b>：${BL} 至今 ${col(best25.ret)}（最大回撤 ${best25.dd.toFixed(2)}%），${FL} ${col(best5.ret)}（最大回撤 ${best5.dd.toFixed(2)}%），切換 ${best25.sw} 次（停損 ${best25.stopN} 次）／ ${best5.sw} 次（停損 ${best5.stopN} 次）`;
+  document.getElementById("rsumA").innerHTML=`<b style="color:var(--stop-line)">保守策略 1 倍</b>：${BL} 至今 ${col(best25.ret)}（最大回撤 ${best25.dd.toFixed(2)}%），${FL} ${col(best5.ret)}（最大回撤 ${best5.dd.toFixed(2)}%），切換 ${best25.sw} 次（停損 ${best25.stopN} 次）／ ${best5.sw} 次（停損 ${best5.stopN} 次）`;
   document.getElementById("rsumB").innerHTML=[
-    R.lev2?line(`最佳策略 兩倍模式（停利 ${R.tp}%）`,best2_25,best2_5)+`，切換 ${best2_25.sw} 次（停損 ${best2_25.stopN} 次）／ ${best2_5.sw} 次（停損 ${best2_5.stopN} 次）`:"",
-    line("牛2熊1",bull2bear1(b25),b21Y)+`，牛熊切換 ${bull2bear1(b25).nSwitch} 次／ ${b21Y.nSwitch} 次`,
+    R.lev2?line(`保守策略 兩倍模式（停利 ${R.tp}%）`,best2_25,best2_5)+`，切換 ${best2_25.sw} 次（停損 ${best2_25.stopN} 次）／ ${best2_5.sw} 次（停損 ${best2_5.stopN} 次）`:"",
+    line('<span class="b21-star">★</span>牛2熊1策略',bull2bear1(b25),b21Y)+`，牛熊切換 ${bull2bear1(b25).nSwitch} 次／ ${b21Y.nSwitch} 次`,
     line("單純持有 S&P 500",hs25,hs5), line("單純持有 Nasdaq",hn25,hn5)
   ].filter(Boolean).join("<br>");
   document.getElementById("rtableCap").textContent = "切換明細";
@@ -1039,10 +1080,10 @@ const LEV2_FEE_ANNUAL=0.0095, LEV2_FEE_DAILY=LEV2_FEE_ANNUAL/252;
 let LEV2_CACHE={};
 let B21_CACHE={};
 const B21_CONFIRM_DAYS=3;
-// 牛2熊1：牛市日的報酬跟「最佳2倍槓桿策略」相同，熊市日的報酬跟「最佳策略」1 倍相同。
+// ★牛2熊1策略：牛市日的報酬跟「2倍槓桿策略」相同，熊市日的報酬跟「保守策略」1 倍相同。
 // 要連續 3 個交易日收盤低於標普 200 日均線（含當天），隔日起才改跟 1 倍；收盤一回到均線之上，隔日起就改回 2 倍。1、2 天的跌破不切換。
 // 牛熊在收盤後才確定，第 i 天的報酬用第 i-1 天收盤後的判斷，沒有用到當天還沒出來的收盤。
-// 兩套策略進出相同（同一組最佳策略訊號），只差在持有那斯達克時 2 倍模型會不會改持 QLD。若切換時部位不同，隔日起改跟另一套策略走。
+// 兩套策略進出相同（同一組保守策略訊號），只差在持有那斯達克時 2 倍模型會不會改持 QLD。若切換時部位不同，隔日起改跟另一套策略走。
 function isConfirmedBearInit(i, N){
   if(N<=1) return isSpBearAt(i);
   if(i-N+1<0) return false;
@@ -1099,8 +1140,64 @@ function bull2bear1(base){
     }
     bear=nextBear;
   }
+  const cashNm=cashWord();
+  const instOf=(stNow,i,asTwo)=>{
+    if(stNow==="cash") return cashNm;
+    if(stNow==="S"||stNow==="init") return "VOO";
+    return (asTwo && two.mask[i])?"QLD":"QQQ";
+  };
+  const twoWhy={}; (two.switches||[]).forEach(s=>{ twoWhy[s.i]=s; });
+  const holdSwitches=[];
+  let stH="init", held="VOO", bearH=isConfirmedBearInit(base,N), useH=!bearH;
+  for(let i=base+1;i<n;i++){
+    const e=byI[i];
+    if(e){
+      if(e.act==="nq") stH="N";
+      else if(e.act==="sp") stH="S";
+      else if(e.act==="cash"||e.act==="stop") stH="cash";
+    }
+    let nextBear=bearH;
+    if(!bearH){
+      let ok=i-N+1>=0;
+      if(ok) for(let k=0;k<N;k++) if(!isSpBearAt(i-k)) ok=false;
+      if(ok) nextBear=true;
+    }else{
+      if(!isSpBearAt(i)) nextBear=false;
+    }
+    const nextTwo=!nextBear;
+    const next=instOf(stH,i,nextTwo);
+    if(next!==held){
+      let why, act="hold";
+      if(e && e.act==="stop"){
+        why=`${e.why}（確立日 ${e.ftdDate}，${e.stopDd.toFixed(2)}%）`;
+        act="stop";
+      }else if(e && (e.act==="cash"||e.act==="sp"||e.act==="nq")){
+        why=(e.act==="nq" && next==="QLD")?(e.why+"，進場條件已成立改持 QLD"):e.why;
+        act=e.act;
+      }else if(nextTwo!==useH){
+        why=nextTwo?"收盤回到 200 日均線之上，隔日起改跟 2倍槓桿策略":"連續 3 天收盤低於 200 日均線，隔日起改跟保守策略 1 倍";
+        if(next==="QLD") why+="，改持 QLD";
+        else if(held==="QLD" && next==="QQQ") why+="，改持 QQQ";
+        act=nextTwo?"bull":"bear";
+      }else if(twoWhy[i]){
+        why=twoWhy[i].why;
+        act=twoWhy[i].act||(next==="QLD"?"qld":"qqq");
+      }else if(next==="QLD"){
+        why="進場條件成立（收盤在 200 日線上、200 日線近 20 日上漲超過 1%、RSI14 不超過 65），隔日起改持 QLD";
+        act="qld";
+      }else if(next==="QQQ"){
+        why="指標出場，隔日起改持 QQQ";
+        act="qqq";
+      }else{
+        why="部位切換";
+      }
+      holdSwitches.push({i,from:held,to:next,why,act,text:next,v:vals[i-base]});
+      held=next;
+    }
+    useH=nextTwo; bearH=nextBear;
+  }
   let pk=0, dd=0; vals.forEach(x=>{ pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); });
-  return B21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, nSwitch, nLevDiff, nPosDiff, switches, one, two, confirmDays:N};
+  return B21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, nSwitch, nLevDiff, nPosDiff, switches, holdSwitches, hold:held, useTwo:useH, bear:bearH, one, two, confirmDays:N};
 }
 
 function smaArr(arr,w){
@@ -1328,10 +1425,10 @@ function renderLev2(){
     const win=two.eps.filter(e=>e.r2>e.r1).length;
     return `2 倍 ${two.epN} 段、共 ${two.epDays} 天，贏過同期 1 倍 ${two.wr1.toFixed(1)}%（${win}/${two.epN}）`;
   };
-  document.getElementById("lsumA").innerHTML=`<b style="color:var(--lev2-line)">最佳2倍槓桿策略</b>：${BL} 至今 ${col(two25.ret)}（最大回撤 ${two25.dd.toFixed(2)}%），${FL} ${col(two5.ret)}（最大回撤 ${two5.dd.toFixed(2)}%），${wrTxt(two5)}`;
+  document.getElementById("lsumA").innerHTML=`<b style="color:var(--lev2-line)">2倍槓桿策略</b>：${BL} 至今 ${col(two25.ret)}（最大回撤 ${two25.dd.toFixed(2)}%），${FL} ${col(two5.ret)}（最大回撤 ${two5.dd.toFixed(2)}%），${wrTxt(two5)}`;
   document.getElementById("lsumB").innerHTML=[
-    `<b style="color:var(--stop-line)">最佳策略 1 倍</b>：${BL} 至今 ${col(one25.ret)}（最大回撤 ${one25.dd.toFixed(2)}%），${FL} ${col(one5.ret)}（最大回撤 ${one5.dd.toFixed(2)}%），切換 ${one25.sw} 次（停損 ${one25.stopN} 次）／ ${one5.sw} 次（停損 ${one5.stopN} 次）`,
-    `<b style="color:var(--b21-line)">牛2熊1</b>：${BL} 至今 ${col(b21_25.ret)}（最大回撤 ${b21_25.dd.toFixed(2)}%），${FL} ${col(b21_5.ret)}（最大回撤 ${b21_5.dd.toFixed(2)}%），牛熊切換 ${b21_25.nSwitch} 次／ ${b21_5.nSwitch} 次`,
+    `<b style="color:var(--stop-line)">保守策略 1 倍</b>：${BL} 至今 ${col(one25.ret)}（最大回撤 ${one25.dd.toFixed(2)}%），${FL} ${col(one5.ret)}（最大回撤 ${one5.dd.toFixed(2)}%），切換 ${one25.sw} 次（停損 ${one25.stopN} 次）／ ${one5.sw} 次（停損 ${one5.stopN} 次）`,
+    `<b style="color:var(--b21-line)"><span class="b21-star">★</span>牛2熊1策略</b>：${BL} 至今 ${col(b21_25.ret)}（最大回撤 ${b21_25.dd.toFixed(2)}%），${FL} ${col(b21_5.ret)}（最大回撤 ${b21_5.dd.toFixed(2)}%），牛熊切換 ${b21_25.nSwitch} 次／ ${b21_5.nSwitch} 次`,
     `單純持有 S&P 500：${BL} 至今 ${col(hs25.ret)}（最大回撤 ${hs25.dd.toFixed(2)}%），${FL} ${col(hs5.ret)}（最大回撤 ${hs5.dd.toFixed(2)}%）`,
     `單純持有 Nasdaq：${BL} 至今 ${col(hn25.ret)}（最大回撤 ${hn25.dd.toFixed(2)}%），${FL} ${col(hn5.ret)}（最大回撤 ${hn5.dd.toFixed(2)}%）`
   ].join("<br>");
@@ -1382,6 +1479,106 @@ function renderLev2(){
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret}))}</tr>`;
 }
 
+let bchart=null, bS=null, bN=null, bBest=null, bLev=null, bB21=null, bFed=null;
+function renderB21(){
+  applyCashWording();
+  const sp=ALL.data["S&P 500"], nqRows=ALL.data["Nasdaq"];
+  const b25=baseIdx(sp), BL=baseLabel(sp);
+  document.querySelectorAll(".baseLbl").forEach(x=>x.textContent=BL);
+  const bF=fullIdx(sp), pF=fullFirst(sp), FL=fullLabel(sp);
+  document.querySelectorAll(".firstLbl").forEach(x=>x.textContent=`${dateLbl(sp[bF].t)} 收盤`);
+  const fmt=x=>(x>=0?"+":"")+x.toFixed(2)+"%";
+  const col=x=>`<b style="color:${x>=0?css("--rise"):css("--fall")}">${fmt(x)}</b>`;
+  const two25=lev2Overlay(b25), two5=lev2Overlay(bF);
+  const one25=two25.one, one5=two5.one;
+  const b21_25=bull2bear1(b25), b21_5=bull2bear1(bF);
+  const nqB=nqRows.findIndex(r=>r.t===sp[b25].t);
+  const hs25=holdStats(sp,b25), hs5=holdStats(sp,bF);
+  const hn25=holdStats(nqRows,Math.max(0,nqB)), hn5=holdStats(nqRows,Math.max(0,nqRows.findIndex(r=>r.t===sp[bF].t)));
+  if(!bchart){
+    bchart=LightweightCharts.createChart(document.getElementById("bchart"),{
+      layout:{background:{color:css("--panel")},textColor:css("--mute")},
+      grid:{vertLines:{color:css("--line")},horzLines:{color:css("--line")}},
+      rightPriceScale:{borderColor:css("--line")},timeScale:{borderColor:css("--line"),minBarSpacing:0.01},autoSize:true});
+    bFed=addFedBg(bchart);
+    const o={lineWidth:2,priceLineVisible:false};
+    bS=bchart.addLineSeries({...o,color:"#1a73e8"});
+    bN=bchart.addLineSeries({...o,color:css("--ftd")});
+    bBest=bchart.addLineSeries({...o,color:css("--stop-line")});
+    bLev=bchart.addLineSeries({...o,color:css("--lev2-line")});
+    bB21=bchart.addLineSeries({...o,color:css("--b21-line"),lineWidth:3});
+  }
+  bFed.setData(fedBars(sp.slice(pF).map(r=>r.t)));
+  bS.setData(sp.slice(pF).map(r=>({time:r.t,value:r.c/sp[bF].c*100})));
+  bN.setData(sp.slice(pF).map((r,k)=>({time:r.t,value:two5.nq[pF+k]/two5.nq[bF]*100})));
+  bBest.setData(one5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
+  bLev.setData(two5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
+  bB21.setData(b21_5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
+  const mkHold=sw=>sw.filter(s=>s.i>=pF).map(s=>{
+    const st=lev2MarkStyle(s);
+    return {time:sp[s.i].t, position:st.pos, shape:st.shape, color:st.color, text:s.text};
+  });
+  bB21.setMarkers(mkHold(b21_5.holdSwitches||[]));
+  bchart.timeScale().fitContent();
+  const last=(b21_5.holdSwitches||[]).at(-1);
+  const posNow=b21_5.hold || (last?last.to:cashWord());
+  const modeTxt=b21_5.useTwo?"目前跟 2倍槓桿策略（牛市）":"目前跟保守策略 1 倍（熊市）";
+  const items=bestStatusItems(b21_5.one, {lev2:true, posNow, lastSwitch:last, sp});
+  items.splice(2,0,modeTxt);
+  document.getElementById("bstate").innerHTML=statusHtml(items);
+  document.getElementById("bsumA").innerHTML=`<b style="color:var(--b21-line)"><span class="b21-star">★</span>牛2熊1策略</b>：${BL} 至今 ${col(b21_25.ret)}（最大回撤 ${b21_25.dd.toFixed(2)}%），${FL} ${col(b21_5.ret)}（最大回撤 ${b21_5.dd.toFixed(2)}%），牛熊切換 ${b21_25.nSwitch} 次／ ${b21_5.nSwitch} 次`;
+  document.getElementById("bsumB").innerHTML=[
+    `<b style="color:var(--stop-line)">保守策略 1 倍</b>：${BL} 至今 ${col(one25.ret)}（最大回撤 ${one25.dd.toFixed(2)}%），${FL} ${col(one5.ret)}（最大回撤 ${one5.dd.toFixed(2)}%），切換 ${one25.sw} 次（停損 ${one25.stopN} 次）／ ${one5.sw} 次（停損 ${one5.stopN} 次）`,
+    `<b style="color:var(--lev2-line)">2倍槓桿策略</b>：${BL} 至今 ${col(two25.ret)}（最大回撤 ${two25.dd.toFixed(2)}%），${FL} ${col(two5.ret)}（最大回撤 ${two5.dd.toFixed(2)}%）`,
+    `單純持有 S&P 500：${BL} 至今 ${col(hs25.ret)}（最大回撤 ${hs25.dd.toFixed(2)}%），${FL} ${col(hs5.ret)}（最大回撤 ${hs5.dd.toFixed(2)}%）`,
+    `單純持有 Nasdaq：${BL} 至今 ${col(hn25.ret)}（最大回撤 ${hn25.dd.toFixed(2)}%），${FL} ${col(hn5.ret)}（最大回撤 ${hn5.dd.toFixed(2)}%）`
+  ].join("<br>");
+  document.getElementById("btable").innerHTML=(b21_25.holdSwitches||[]).slice().reverse().map(x=>{
+    const isStop=x.act==="stop";
+    const toLbl=isStop?`${x.to}（停損）`:x.to;
+    const toCell=`<b style="color:${lev2HoldColor(x.to)}">${toLbl}</b>`;
+    return `<tr${isStop?' class="stop-row"':''}><td>${sp[x.i].t}</td><td>${x.from}</td><td>${toCell}</td><td>${x.why}</td><td>${sp[x.i].c.toLocaleString()}</td><td>${one25.nq[x.i].toLocaleString()}</td><td>${(x.v*100).toFixed(1)}</td></tr>`;
+  }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--mute)">起算日以來沒有切換</td></tr>';
+  document.getElementById("bregCap").textContent=`牛熊切換（${BL} 以來 ${b21_25.nSwitch} 次）`;
+  document.getElementById("bregs").innerHTML=(b21_25.switches||[]).slice().reverse().map(x=>{
+    const to=x.toTwo?"牛市（改跟 2倍槓桿策略）":"熊市（改跟保守策略 1 倍）";
+    const holdRaw=x.toTwo?x.p2:x.p1;
+    const hold=holdRaw==="S&P 500"?"VOO":holdRaw;
+    const why=x.toTwo?"收盤回到 200 日均線之上，隔日起生效":"連續 3 天收盤低於 200 日均線，隔日起生效";
+    return `<tr><td>${x.t}</td><td>${to}</td><td>${hold}</td><td>${why}</td></tr>`;
+  }).join("") || '<tr><td colspan="4" style="text-align:center;color:var(--mute)">起算日以來沒有牛熊切換</td></tr>';
+  const lastByYear={};
+  for(let i=bF;i<sp.length;i++) lastByYear[+sp[i].t.slice(0,4)]=i;
+  const years=Object.keys(lastByYear).map(Number).sort((a,b)=>b-a);
+  const yRows=[];
+  for(const y of years){
+    const end=lastByYear[y], start=lastByYear[y-1];
+    if(start==null || end<=start) continue;
+    const lastT=sp[end].t;
+    const lab=(end===sp.length-1 && lastT.slice(5)!=="12-31")?`${y}（至 ${+lastT.slice(5,7)}/${+lastT.slice(8,10)}）`:String(y);
+    yRows.push({
+      lab,
+      spHold:(sp[end].c/sp[start].c-1)*100,
+      nqHold:(one5.nq[end]/one5.nq[start]-1)*100,
+      one:(one5.vals[end-bF]/one5.vals[start-bF]-1)*100,
+      two:(two5.vals[end-bF]/two5.vals[start-bF]-1)*100,
+      b21:(b21_5.vals[end-bF]/b21_5.vals[start-bF]-1)*100
+    });
+  }
+  const yKeys=["spHold","nqHold","one","two","b21"];
+  const yStar=r=>{
+    const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
+    if(!vals.length) return {};
+    const mx=Math.max(...vals.map(v=>Math.round(v*100)/100));
+    const f={}; yKeys.forEach(k=>{ f[k]=r[k]!=null&&isFinite(r[k])&&Math.round(r[k]*100)/100===mx; });
+    return f;
+  };
+  const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
+  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.b21,st.b21)}`;
+  document.getElementById("byears").innerHTML = yRows.map(r=>
+    `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret}))}</tr>`;
+}
 function buildRotParams(){
   const pr=document.getElementById("rparams");
   pr.innerHTML="";
@@ -1397,6 +1594,7 @@ function showView(name){
   document.getElementById("idxView").style.display=name==="idx"?"":"none";
   document.getElementById("rotView").style.display=name==="rot"?"":"none";
   document.getElementById("lev2View").style.display=name==="lev2"?"":"none";
+  document.getElementById("b21View").style.display=name==="b21"?"":"none";
 }
 
 function build(){
@@ -1425,12 +1623,15 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
     b.onclick=()=>{showView("idx"); current=n; applyIdx(n); if(topModeEl) topModeEl.textContent=TOP_LABEL[P.topMode]||P.topMode; if(ftdGainEl) ftdGainEl.textContent=P.ftdGain;[...tabs.children].forEach(x=>x.setAttribute("aria-selected",x===b));render();chart.timeScale().fitContent();};
     tabs.appendChild(b);});
   if(names.includes("S&P 500") && d.data["Nasdaq"]){
-    const b=document.createElement("button");b.textContent="最佳策略";b.setAttribute("role","tab");b.setAttribute("aria-selected",false);
+    const b=document.createElement("button");b.textContent="保守策略";b.setAttribute("role","tab");b.setAttribute("aria-selected",false);
     b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute("aria-selected",x===b));showView("rot");renderRot();};
     tabs.appendChild(b); buildRotParams();
-    const b2=document.createElement("button");b2.textContent="最佳2倍槓桿策略";b2.setAttribute("role","tab");b2.setAttribute("aria-selected",false);
+    const b2=document.createElement("button");b2.textContent="2倍槓桿策略";b2.setAttribute("role","tab");b2.setAttribute("aria-selected",false);
     b2.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute("aria-selected",x===b2));showView("lev2");renderLev2();};
     tabs.appendChild(b2);
+    const b3=document.createElement("button");b3.innerHTML='<span class="b21-star">★</span>牛2熊1策略';b3.setAttribute("role","tab");b3.setAttribute("aria-selected",false);
+    b3.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute("aria-selected",x===b3));showView("b21");renderB21();};
+    tabs.appendChild(b3);
   }
   const pr=document.getElementById("params");
   const addVal=(label,text)=>{
@@ -1441,7 +1642,7 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
   FIELDS.forEach(([k,label])=>{ const v=addVal(label,P[k]); if(k==="ftdGain") ftdGainEl=v; });
   [["ftdAth","收盤創歷史新高也算大漲"],["below50","出貨日頭部需收盤跌破 MA50"]].forEach(([k,label])=>addVal(label,P[k]?"是":"否"));
   topModeEl=addVal("頭部確立條件", TOP_LABEL[P.topMode]||P.topMode);
-  { // 起算日只有一個（BASE_DATE），指數分頁和最佳策略分頁的日期欄位互相同步
+  { // 起算日只有一個（BASE_DATE），指數分頁和保守策略分頁的日期欄位互相同步
     const inps=[...document.querySelectorAll(".baseDate")], msgs=[...document.querySelectorAll(".baseMsg")], sp0=d.data[current];
     const lo=sp0[Math.max(fullFirst(sp0),1)].t, hi=sp0.at(-1).t; inps.forEach(x=>{x.min=lo; x.max=hi;});
     const say=t=>msgs.forEach(m=>m.textContent=t);
@@ -1452,7 +1653,7 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
       if(w<lo){ w=lo; say(`資料從 ${lo} 開始，已改用 ${lo}`); }
       if(w>hi){ w=hi; say(`資料只到 ${hi}，已改用 ${hi}`); }
       inps.forEach(x=>x.value=w); BASE_DATE=w;
-      if(document.getElementById("lev2View").style.display!=="none") renderLev2(); else if(document.getElementById("rotView").style.display!=="none") renderRot(); else render();
+      if(document.getElementById("b21View").style.display!=="none") renderB21(); else if(document.getElementById("lev2View").style.display!=="none") renderLev2(); else if(document.getElementById("rotView").style.display!=="none") renderRot(); else render();
     });
   }
   build();render();chart.timeScale().fitContent();
