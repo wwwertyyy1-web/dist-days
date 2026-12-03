@@ -7,8 +7,8 @@
 <title>美股大盤進出策略</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212.2%22%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%224.6%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.3%2C11.6%20C20.1%2C9.5%2018.3%2C8.3%2016%2C8.3%20C13.5%2C8.3%2011.9%2C9.6%2011.9%2C11.5%20C11.9%2C13.2%2013.3%2C14%2016%2C14.85%20C18.7%2C15.7%2020.1%2C16.65%2020.1%2C18.55%20C20.1%2C20.6%2018.2%2C21.9%2016%2C21.9%20C13.6%2C21.9%2011.8%2C20.55%2011.7%2C18.5%22%2F%3E%3Cpath%20d%3D%22M16%2C6.6%20V25.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--d21-line:#8e44ad;--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--b21-line:#0f766e;--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--d21-line:#d29bff;--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--b21-line:#2dd4bf;--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff}}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--d21-line:#8e44ad;--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--b21-line:#0f766e;--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9;--pe12-fill:rgba(40,140,80,.15);--pe12-line:rgba(28,110,65,.7);--pe15-fill:rgba(110,170,55,.14);--pe15-line:rgba(80,130,35,.7);--pe18-fill:rgba(200,185,45,.15);--pe18-line:rgba(170,150,20,.75);--pe21-fill:rgba(220,155,45,.15);--pe21-line:rgba(200,130,20,.75);--pe24-fill:rgba(220,110,50,.13);--pe24-line:rgba(200,90,35,.75);--pe27-fill:rgba(190,70,70,.12);--pe27-line:rgba(175,55,55,.75);}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--d21-line:#d29bff;--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--b21-line:#2dd4bf;--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff;--pe12-fill:rgba(50,170,100,.20);--pe12-line:rgba(90,210,140,.75);--pe15-fill:rgba(130,190,70,.18);--pe15-line:rgba(150,210,90,.75);--pe18-fill:rgba(210,195,70,.18);--pe18-line:rgba(230,210,90,.8);--pe21-fill:rgba(230,165,70,.18);--pe21-line:rgba(255,180,80,.8);--pe24-fill:rgba(230,120,70,.16);--pe24-line:rgba(255,140,90,.8);--pe27-fill:rgba(200,80,80,.15);--pe27-line:rgba(255,120,120,.8);}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
@@ -23,7 +23,7 @@ h1{font-size:22px;margin:0 0 4px}
 .warn{color:var(--up);font-weight:600}
 #chart{height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 18px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend i.k{border-radius:2px;width:10px;height:12px;border:1px solid;box-sizing:border-box;vertical-align:-1px}.legend i.k-bear-up{background:var(--bear-up);border-color:var(--bear-up-border)}.legend i.k-bear-down{background:var(--bear-down);border-color:var(--bear-down-border)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend i.band{border-radius:2px;width:14px;height:10px}.legend i.k{border-radius:2px;width:10px;height:12px;border:1px solid;box-sizing:border-box;vertical-align:-1px}.legend i.k-bear-up{background:var(--bear-up);border-color:var(--bear-up-border)}.legend i.k-bear-down{background:var(--bear-down);border-color:var(--bear-down-border)}
 .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:18px}
 #params{display:none}
 .site-foot{margin:8px auto 0;max-width:1100px;padding:16px 16px 20px;text-align:center;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
@@ -87,6 +87,15 @@ h2{font-size:16px;margin:22px 0 8px}
     <span><i style="background:var(--ma200)"></i>200 日均線（紫）</span>
     <span><i class="k k-bear-up"></i>熊市漲K（灰）／<i class="k k-bear-down"></i>熊市跌K（黑；標普當日收盤低於 200 日均線）</span>
   </div>
+    <div class="legend" id="peLegend" style="display:none">
+      <span id="peLegendNote"></span>
+      <span><i class="band" style="background:var(--pe12-line)"></i>12 倍</span>
+      <span><i class="band" style="background:var(--pe15-line)"></i>15 倍</span>
+      <span><i class="band" style="background:var(--pe18-line)"></i>18 倍</span>
+      <span><i class="band" style="background:var(--pe21-line)"></i>21 倍</span>
+      <span><i class="band" style="background:var(--pe24-line)"></i>24 倍</span>
+      <span><i class="band" style="background:var(--pe27-line)"></i>27 倍</span>
+    </div>
   <div class="params" id="params"></div>
   <h2>頭部確立與漲勢確立</h2>
   <div id="ytd" style="font-size:14px;margin:-2px 0 8px">自 <input type="date" class="baseDate" value="2025-01-01" aria-label="累計漲跌起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><span id="ytdA"></span><div id="ytdB"></div></div>
@@ -315,6 +324,87 @@ const FIELDS = [
 ];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const RALLY_COLOR = "#d6338a";  // 反彈第一天標記顏色
+
+// 標普 500 本益比河流：瀏覽器即時讀 Shiller 月資料（datasets/s-and-p-500），用過去 12 個月 EPS × 12/15/18/21/24/27 畫價位帶。讀不到就不畫。
+const PE_MULTS=[12,15,18,21,24,27];
+const PE_CSV="https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv";
+let PE_STATE=null, peSeries=null;
+function peMonthLbl(t){ const [y,m]=String(t).split("-"); return `${+y}/${+m}`; }
+function parseShillerEps(text){
+  const lines=String(text).trim().split(/\r?\n/);
+  if(lines.length<2) return null;
+  const hdr=lines[0].split(",");
+  const iD=hdr.indexOf("Date"), iE=hdr.indexOf("Earnings");
+  if(iD<0||iE<0) return null;
+  const map={};
+  let lastT=null, lastE=null, n=0;
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(",");
+    const t=c[iD], e=parseFloat(c[iE]);
+    if(!t || !/^\d{4}-\d{2}-\d{2}$/.test(t) || !isFinite(e) || e<=0) continue;
+    map[t.slice(0,7)]=e; lastT=t; lastE=e; n++;
+  }
+  if(n<12) return null;
+  return {ok:true, map, lastT, lastE};
+}
+function epsAt(t, st){
+  if(!st||!st.ok) return null;
+  const ym=t.slice(0,7);
+  if(st.map[ym]!=null) return st.map[ym];
+  if(t>=st.lastT) return st.lastE;
+  let y=+t.slice(0,4), m=+t.slice(5,7);
+  for(let k=0;k<24;k++){
+    m--; if(m<1){ m=12; y--; }
+    const key=y+"-"+String(m).padStart(2,"0");
+    if(st.map[key]!=null) return st.map[key];
+  }
+  return null;
+}
+function hidePeRiver(){
+  if(peSeries) peSeries.forEach(s=>s.setData([]));
+  const el=document.getElementById("peLegend");
+  if(el) el.style.display="none";
+}
+function applyPeRiver(shown){
+  if(current!=="S&P 500" || !PE_STATE || !PE_STATE.ok || !peSeries || !shown || !shown.length){ hidePeRiver(); return; }
+  const data=PE_MULTS.map(()=>[]);
+  let lastE=null;
+  for(const r of shown){
+    const e=epsAt(r.t, PE_STATE);
+    if(e==null) continue;
+    lastE=e;
+    PE_MULTS.forEach((m,i)=>data[i].push({time:r.t,value:+(e*m).toFixed(2)}));
+  }
+  if(!data[0].length){ hidePeRiver(); return; }
+  const n=PE_MULTS.length;
+  for(let i=0;i<n;i++) peSeries[i].setData(data[n-1-i]);
+  const peNow=shown.at(-1).c/lastE;
+  const thru=peMonthLbl(PE_STATE.lastT);
+  const carried=shown.at(-1).t.slice(0,7)>PE_STATE.lastT.slice(0,7);
+  const note=carried
+    ? `本益比河流：過去 12 個月 EPS × 倍數（Shiller）。EPS 資料至 ${thru}，之後沿用。目前約 ${peNow.toFixed(1)} 倍。`
+    : `本益比河流：過去 12 個月 EPS × 倍數（Shiller）。EPS 資料至 ${thru}。目前約 ${peNow.toFixed(1)} 倍。`;
+  const el=document.getElementById("peLegendNote");
+  if(el) el.textContent=note;
+  document.getElementById("peLegend").style.display="";
+}
+function loadShillerPe(){
+  fetch(PE_CSV+"?v="+new Date().toISOString().slice(0,10))
+    .then(r=>{ if(!r.ok) throw 0; return r.text(); })
+    .then(t=>{
+      const st=parseShillerEps(t);
+      if(!st) throw 0;
+      PE_STATE=st;
+      if(ALL && ALL.data && ALL.data["S&P 500"] && current==="S&P 500"){
+        const rows=ALL.data["S&P 500"];
+        let off=rows.findIndex(r=>r.t>=START);
+        if(off<0) off=Math.max(0, rows.length-SHOW);
+        applyPeRiver(rows.slice(off));
+      }
+    })
+    .catch(()=>{ PE_STATE={ok:false}; hidePeRiver(); });
+}
+
 let ALL, current, chart, candle, candleBear, vol, ma20S, ma50S, ma200S;
 let SP_BEAR=null, SP_BEAR_BY_T=null, SP_SMA200=null;
 // 熊市：判斷第 i 天用標普當天收盤 vs 含當天在內的 200 日均線（closes[i-199 .. i]），與圖上紫線同一算法。進出皆以收盤成交，收盤時已知道當天是否站上均線。資料自 2006 年起，2007 年回測起點已有足夠暖機。
@@ -531,6 +621,7 @@ function render(){
   m.sort((x,y)=>x.time<y.time?-1:1);
   candle.setMarkers(m.filter(x=>!SP_BEAR_BY_T[x.time]));
   candleBear.setMarkers(m.filter(x=>!!SP_BEAR_BY_T[x.time]));
+  applyPeRiver(shown);
 
   { const box=document.getElementById("status");
     const lastOf=act=>[...st.log].reverse().find(x=>act.includes(x.act));
@@ -1574,6 +1665,10 @@ function build(){
     layout:{background:{color:css("--panel")},textColor:css("--mute")},
     grid:{vertLines:{color:css("--line")},horzLines:{color:css("--line")}},
     rightPriceScale:{borderColor:css("--line")},timeScale:{borderColor:css("--line"),minBarSpacing:0.01},autoSize:true});
+  peSeries=PE_MULTS.slice().reverse().map(m=>chart.addAreaSeries({
+    lineColor:css("--pe"+m+"-line"), topColor:css("--pe"+m+"-fill"), bottomColor:css("--pe"+m+"-fill"),
+    lineWidth:1, lastValueVisible:false, priceLineVisible:false, crosshairMarkerVisible:false,
+    autoscaleInfoProvider:()=>null}));
   candle = chart.addCandlestickSeries({upColor:css("--rise"),downColor:css("--fall"),
     borderUpColor:css("--rise"),borderDownColor:css("--fall"),wickUpColor:css("--rise"),wickDownColor:css("--fall")});
   candle.priceScale().applyOptions({scaleMargins:{top:0.08,bottom:0.25}});
@@ -1585,6 +1680,7 @@ function build(){
   vol.priceScale().applyOptions({scaleMargins:{top:0.8,bottom:0}});
 }
 
+loadShillerPe();
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
   ALL=d; START=(r0=>r0[fullFirst(r0)].t)(d.data[Object.keys(d.data)[0]]); const names=Object.keys(d.data).filter(n=>SHOWN.includes(n)); current=names[0]; applyIdx(current);
   document.getElementById("updated").textContent="資料更新：" + new Date(d.updated).toLocaleString("zh-TW") + "　最新交易日：" + d.data[current].at(-1).t;
