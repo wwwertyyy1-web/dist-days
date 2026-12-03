@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>美股大盤進出策略</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212.2%22%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%224.6%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.3%2C11.6%20C20.1%2C9.5%2018.3%2C8.3%2016%2C8.3%20C13.5%2C8.3%2011.9%2C9.6%2011.9%2C11.5%20C11.9%2C13.2%2013.3%2C14%2016%2C14.85%20C18.7%2C15.7%2020.1%2C16.65%2020.1%2C18.55%20C20.1%2C20.6%2018.2%2C21.9%2016%2C21.9%20C13.6%2C21.9%2011.8%2C20.55%2011.7%2C18.5%22%2F%3E%3Cpath%20d%3D%22M16%2C6.6%20V25.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--fed-hike:rgba(214,150,50,.20);--fed-cut:rgba(70,130,190,.18);--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--fed-hike:rgba(214,150,50,.26);--fed-cut:rgba(80,160,220,.24);--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff}}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--fed-hike:rgba(214,150,50,.20);--fed-cut:rgba(70,130,190,.18);--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--b21-line:#0f766e;--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--fed-hike:rgba(214,150,50,.26);--fed-cut:rgba(80,160,220,.24);--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--b21-line:#2dd4bf;--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
@@ -142,6 +143,7 @@ h2{font-size:16px;margin:22px 0 8px}
       <span><i style="background:var(--ftd)"></i>Nasdaq（<span class="firstLbl">2021/11/24</span> = 100）</span>
       <span><i style="background:var(--stop-line)"></i>最佳策略</span>
       <span><i style="background:var(--lev2-line)"></i>最佳2倍槓桿策略</span>
+      <span><i style="background:var(--b21-line)"></i>牛2熊1</span>
       <span><b style="color:#4cc3ff">▲</b> QQQ</span>
       <span><b style="color:#ffa040">▲</b> QLD</span>
       <span><b style="color:#7ab8ff">▼</b> VOO</span>
@@ -168,7 +170,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <h2>每年報酬</h2>
     <div class="hint" id="lyearCap"></div>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>最佳策略</th><th>最佳2倍槓桿策略</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>最佳策略</th><th>最佳2倍槓桿策略</th><th>牛2熊1</th></tr></thead>
       <tbody id="lyears"></tbody>
     </table></div>
   </div>
@@ -1244,7 +1246,7 @@ function lev2HoldColor(name){
   if(name==="VOO") return "#7ab8ff";
   return "#ff6b6b";
 }
-let lchart=null, lS=null, lN=null, lBest=null, lLev=null, lFed=null;
+let lchart=null, lS=null, lN=null, lBest=null, lB21=null, lLev=null, lFed=null;
 function renderLev2(){
   applyCashWording();
   const sp=ALL.data["S&P 500"], nqRows=ALL.data["Nasdaq"];
@@ -1256,6 +1258,7 @@ function renderLev2(){
   const col=x=>`<b style="color:${x>=0?css("--rise"):css("--fall")}">${fmt(x)}</b>`;
   const two25=lev2Overlay(b25), two5=lev2Overlay(bF);
   const one25=two25.one, one5=two5.one;
+  const b21_25=bull2bear1(b25), b21_5=bull2bear1(bF);
   const nqB=nqRows.findIndex(r=>r.t===sp[b25].t);
   const hs25=holdStats(sp,b25), hs5=holdStats(sp,bF);
   const hn25=holdStats(nqRows,Math.max(0,nqB)), hn5=holdStats(nqRows,Math.max(0,nqRows.findIndex(r=>r.t===sp[bF].t)));
@@ -1269,12 +1272,14 @@ function renderLev2(){
     lS=lchart.addLineSeries({...o,color:"#1a73e8"});
     lN=lchart.addLineSeries({...o,color:css("--ftd")});
     lBest=lchart.addLineSeries({...o,color:css("--stop-line")});
+    lB21=lchart.addLineSeries({...o,color:css("--b21-line")});
     lLev=lchart.addLineSeries({...o,color:css("--lev2-line"),lineWidth:3});
   }
   lFed.setData(fedBars(sp.slice(pF).map(r=>r.t)));
   lS.setData(sp.slice(pF).map(r=>({time:r.t,value:r.c/sp[bF].c*100})));
   lN.setData(sp.slice(pF).map((r,k)=>({time:r.t,value:two5.nq[pF+k]/two5.nq[bF]*100})));
   lBest.setData(one5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
+  lB21.setData(b21_5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
   lLev.setData(two5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
   const mkHold=sw=>sw.filter(s=>s.i>=pF).map(s=>{
     const st=lev2MarkStyle(s);
@@ -1293,6 +1298,7 @@ function renderLev2(){
   document.getElementById("lsumA").innerHTML=`<b style="color:var(--lev2-line)">最佳2倍槓桿策略</b>：${BL} 至今 ${col(two25.ret)}（最大回撤 ${two25.dd.toFixed(2)}%），${FL} ${col(two5.ret)}（最大回撤 ${two5.dd.toFixed(2)}%），${wrTxt(two5)}`;
   document.getElementById("lsumB").innerHTML=[
     `<b style="color:var(--stop-line)">最佳策略 1 倍</b>：${BL} 至今 ${col(one25.ret)}（最大回撤 ${one25.dd.toFixed(2)}%），${FL} ${col(one5.ret)}（最大回撤 ${one5.dd.toFixed(2)}%），切換 ${one25.sw} 次（停損 ${one25.stopN} 次）／ ${one5.sw} 次（停損 ${one5.stopN} 次）`,
+    `<b style="color:var(--b21-line)">牛2熊1</b>：${BL} 至今 ${col(b21_25.ret)}（最大回撤 ${b21_25.dd.toFixed(2)}%），${FL} ${col(b21_5.ret)}（最大回撤 ${b21_5.dd.toFixed(2)}%），牛市跟最佳2倍槓桿策略、熊市跟最佳策略 1 倍；要連續 3 天收盤低於 200 日均線才改跟 1 倍，收盤一回到均線之上就改回 2 倍，均在收盤後隔日生效，牛熊切換 ${b21_25.nSwitch} 次／ ${b21_5.nSwitch} 次`,
     `單純持有 S&P 500：${BL} 至今 ${col(hs25.ret)}（最大回撤 ${hs25.dd.toFixed(2)}%），${FL} ${col(hs5.ret)}（最大回撤 ${hs5.dd.toFixed(2)}%）`,
     `單純持有 Nasdaq：${BL} 至今 ${col(hn25.ret)}（最大回撤 ${hn25.dd.toFixed(2)}%），${FL} ${col(hn5.ret)}（最大回撤 ${hn5.dd.toFixed(2)}%）`,
     `<span style="color:var(--mute)">兩倍為模型（2×那斯達克日報酬 − 年費 0.95%÷252），不是 QLD 實價。圖從 ${sp[pF].t} 開始畫，所有曲線皆以 ${sp[bF].t} 收盤為 100；${FL}以 ${sp[bF].t} 收盤為基準${pF>bF?"（之前的資料只用來算均線與訊號）":""}；${BL} 至今以 ${sp[b25].t} 收盤為基準，策略從起算日起手 VOO，直到第一個訊號</span>`
@@ -1323,11 +1329,12 @@ function renderLev2(){
       spHold:(sp[end].c/sp[start].c-1)*100,
       nqHold:(one5.nq[end]/one5.nq[start]-1)*100,
       one:(one5.vals[end-bF]/one5.vals[start-bF]-1)*100,
-      two:(two5.vals[end-bF]/two5.vals[start-bF]-1)*100
+      two:(two5.vals[end-bF]/two5.vals[start-bF]-1)*100,
+      b21:(b21_5.vals[end-bF]/b21_5.vals[start-bF]-1)*100
     });
   }
-  document.getElementById("lyearCap").textContent="每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有，最佳策略是 1 倍輪動（2% 停損需連續 2 天收盤高於進場日才取消，停損後不追高，並含熊市判斷），最佳2倍槓桿策略是在同一套部位上擇時用 2 倍（進場要三個條件，出場改為 RSI14 超過 75 或均線條件失效；模型：2×那斯達克日報酬 − 年費 0.95%）。該年最高報酬的欄位以半透明黃星標示（並列時一併標示）。";
-  const yKeys=["spHold","nqHold","one","two"];
+  document.getElementById("lyearCap").textContent="每年報酬依日曆年計算（年底收盤對上一年年底收盤），由新到舊排列，最後一年算到最新交易日，最下列是全期合計。前兩欄是買進持有，最佳策略是 1 倍輪動（2% 停損需連續 2 天收盤高於進場日才取消，停損後不追高，並含熊市判斷），最佳2倍槓桿策略是在同一套部位上擇時用 2 倍（進場要三個條件，出場改為 RSI14 超過 75 或均線條件失效；模型：2×那斯達克日報酬 − 年費 0.95%）。最右欄「牛2熊1」：標普當日收盤高於其 200 日均線（含當天）時，隔日起報酬與「最佳2倍槓桿策略」相同；要連續 3 個交易日收盤低於均線，隔日起才改跟「最佳策略」1 倍；收盤一回到均線之上，隔日起就改回 2 倍。只有 1、2 天的跌破不切換。該年最高報酬的欄位以半透明黃星標示（含「牛2熊1」，並列時一併標示）。";
+  const yKeys=["spHold","nqHold","one","two","b21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
     if(!vals.length) return {};
@@ -1336,10 +1343,10 @@ function renderLev2(){
     return f;
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
-  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}`;
+  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.b21,st.b21)}`;
   document.getElementById("lyears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret}))}</tr>`;
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret}))}</tr>`;
 }
 
 function buildRotParams(){
