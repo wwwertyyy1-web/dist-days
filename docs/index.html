@@ -1099,6 +1099,11 @@ function bestStatusItems(res, opts){
     pos="目前持有 S&P 500 100%（尚未出現訊號）";
   }
   const items=[bearRegimeItem(), pos];
+  if(opts.dl2 && res.lockOn){
+    const trig=(res.lockLog||[]).filter(e=>e.ev==="trigger").at(-1);
+    const t=trig?`${sp[trig.i].t} 停損後`:"停損後";
+    items.push(`${t}暫停進場，等標普收盤站回 200 日均線再恢復`);
+  }
   if(res.pendingSpTop){
     ensureBear();
     const p=res.pendingSpTop, iLast=sp.length-1, ma=SP_SMA200[iLast];
@@ -1382,8 +1387,12 @@ function bull2bear1(base){
 // 月線出場當天視為標普頭部，從隔天起重算標普漲勢確立（反彈第 4～15 天）；同時可用快速確立再進場，不受「不得高於停損價」限制，但標普收盤低於 200 日均線時快速確立不能用。
 // 官方漲勢確立、快速確立、重算的漲勢確立，誰先到就先進場。
 let MA60C_CACHE={};
-function rotationMa60Combo(base){
-  if(MA60C_CACHE[base]) return MA60C_CACHE[base];
+let MA60C_PAUSE_CACHE={};
+const DL2_PAUSE_OPT={lock:60,lockK:1,soft:false};
+function rotationMa60Combo(base, OPT){
+  OPT=OPT||{};
+  const cache=OPT.lock?MA60C_PAUSE_CACHE:MA60C_CACHE;
+  if(cache[base]) return cache[base];
   const sp=ALL.data["S&P 500"], n=sp.length, E=rotEvents(), nq=E.nq;
   ensureBear();
   const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
@@ -1461,6 +1470,7 @@ function rotationMa60Combo(base){
     const hit=stepMa200Touch(ma200Tr, day, sp[day].l, sp[day].c, SP_SMA200[day]);
     if(hit && day+1<n) pendingMa200=day+1;
   };
+  let lockOn=false; const stopDaysX=[]; const blk=()=>lockOn&&!OPT.soft; const lockArr=new Array(n).fill(false); const lockLog=[];
   seedTouch(base);
   for(let i=base+1;i<n;i++){
     const rs=sp[i].c/sp[i-1].c-1, rn=nq[i]/nq[i-1]-1, rc=cashRet(i,boxx,bil,irx,sp);
@@ -1469,6 +1479,8 @@ function rotationMa60Combo(base){
     else if(st==="cash") w*=1+rc;
     vals.push(w);
     const from=NAME[st];
+    lockArr[i-1]=lockOn;
+    if(OPT.lock){ if(lockOn && !isSpBearAt(i) && SP_SMA200[i]!=null){ lockOn=false; lockLog.push({i,ev:'release'}); } }
     if(pendingMa200===i && st!=="cash"){
       pendingSpTop=null; prot=null; tagged=null; att=null; scanOn=false; skipPriceCap=false; openRuleExit=false;
       add(i,"cash",from,cashName,MA200_TOUCH_WHY,{ruleExit:true, ma200Exit:true});
@@ -1497,6 +1509,7 @@ function rotationMa60Combo(base){
         tagged=null; synthHead=null; synthAtt=null; skipPriceCap=false; clearTouch();
         add(i,"stop",from,cashName,"停損：那斯達克收盤低於確立日收盤 2%",{ftdDate,stopDd:dd});
         arm3up();
+        if(OPT.lock){ stopDaysX.push(i); const L=stopDaysX.length; const K=OPT.lockK||2; if(L>=K && i-stopDaysX[L-K]<=OPT.lock && !lockOn){ lockOn=true; lockLog.push({i,ev:'trigger',stops:stopDaysX.slice(-K)}); } }
         continue;
       }
     }
@@ -1516,9 +1529,9 @@ function rotationMa60Combo(base){
     }
     const custom=(scanOn && st==="cash") ? scanDay(i) : null;
     const chaseBlock=!skipPriceCap && lastStopPx!=null && nq[i]>lastStopPx;
-    const customOk=custom && !isSpBearAt(i) && !chaseBlock;
-    const officialSpFtd=E.spFtd.has(i) && st!=="N";
-    const synthOk=!!(synthHit && st!=="N");
+    const customOk=custom && !isSpBearAt(i) && !chaseBlock && !blk();
+    const officialSpFtd=E.spFtd.has(i) && st!=="N" && !blk();
+    const synthOk=!!(synthHit && st!=="N" && !blk());
     if((officialSpFtd || customOk || synthOk) && st!=="N"){
       let why;
       if(officialSpFtd) why="S&P 500 漲勢確立";
@@ -1535,6 +1548,7 @@ function rotationMa60Combo(base){
       clear3up();
       continue;
     }
+    if(st==="cash" && pending3up===i && lockOn){ pending3up=null; }
     if(st==="cash" && pending3up===i){
       const days=pending3upDays||[];
       const why="停損後連3日漲0.8%（標普），隔日進場";
@@ -1563,7 +1577,7 @@ function rotationMa60Combo(base){
     }
     if(E.spFtd.has(i) && st==="N" && pendingSpTop) pendingSpTop=null;
     if(st==="N" && E.nqTop.has(i)){ pendingSpTop=null; st="S"; prot=null; add(i,"sp",from,"S&P 500","Nasdaq 頭部確立"); noteTouch(i); continue; }
-    if(st==="S" && E.nqFtd.has(i)){
+    if(st==="S" && E.nqFtd.has(i) && !blk()){
       pendingSpTop=null; st="N";
       prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false, aboveStreak:0};
       add(i,"nq",from,"Nasdaq","Nasdaq 漲勢確立");
@@ -1574,7 +1588,8 @@ function rotationMa60Combo(base){
     if(st!=="cash") noteTouch(i);
   }
   let pk=0, dd=0; vals.forEach(x=>{pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1);});
-  return MA60C_CACHE[base]={vals, log, ret:(vals.at(-1)-1)*100, dd:dd*100, sw, stopN, nq, state:st, scanOn, att, lastStopPx, prot, pendingSpTop, synthHead, synthAtt, pendingMa200};
+  lockArr[n-1]=lockOn;
+  return cache[base]={vals, log, ret:(vals.at(-1)-1)*100, dd:dd*100, sw, stopN, nq, state:st, scanOn, att, lastStopPx, prot, pendingSpTop, synthHead, synthAtt, pendingMa200, lockOn, lockArr, lockLog};
 }
 // 直接進場牛2熊1：持有那斯達克（進出 = 保守策略訊號 + 月線三日出場，見 rotationMa60Combo）時一律用 2 倍（QLD = 2 × 那斯達克日報酬 − 每年 0.95%），
 // RSI14 收盤超過 75 隔日起降為 1 倍，回到 65 以下再改回 2 倍；再套用牛2熊1 過濾（標普連續 3 天收在 200 日均線下改 1 倍，單日站回隔日回 2 倍）。不設急跌例外。
@@ -1623,14 +1638,14 @@ function direct2xB21(base){
   return D21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, n2};
 }
 
-// 直接進場2倍槓桿：進出場與直接進場牛2熊1相同（rotationMa60Combo：保守策略訊號 + 月線三日出場）。
+// 直接進場2倍槓桿：進出場以直接進場牛2熊1為底（rotationMa60Combo：保守策略訊號 + 月線三日出場），另在 2% 停損後改持 BOXX，直到標普收盤站回 200 日均線才恢復原本進出規則。
 // 持有那斯達克時一律用 2 倍（QLD = 2 × 那斯達克日報酬 − 每年 0.95%），RSI14 收盤超過 75 隔日起降為 1 倍，回到 65 以下再改回 2 倍。
 // 不用 2倍槓桿策略的 200 日線／斜率進場條件，也不用牛2熊1 的牛熊過濾。
 const DL2_LABEL='<span style="color:var(--dl2-line);font-weight:600">直接進場2倍槓桿</span>';
 let DL2_CACHE={};
 function directLev2(base){
   if(DL2_CACHE[base]) return DL2_CACHE[base];
-  const one=rotationMa60Combo(base);
+  const one=rotationMa60Combo(base, DL2_PAUSE_OPT);
   const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length;
   const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
   const nextSt=(st,e)=>e?(e.act==="nq"?"N":e.act==="sp"?"S":(e.act==="cash"||e.act==="stop")?"cash":st):st;
@@ -1945,7 +1960,7 @@ function renderLev2(){
 let DL2O_CACHE={};
 function dl2Overlay(base){
   if(DL2O_CACHE[base]) return DL2O_CACHE[base];
-  const d=directLev2(base), one=rotationMa60Combo(base);
+  const d=directLev2(base), one=rotationMa60Combo(base, DL2_PAUSE_OPT);
   const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length, mask=d.mask, exitWhy=d.exitWhy;
   const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
   const nextSt=(st,e)=>e?(e.act==="nq"?"N":e.act==="sp"?"S":(e.act==="cash"||e.act==="stop")?"cash":st):st;
