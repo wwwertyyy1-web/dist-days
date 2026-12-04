@@ -1153,8 +1153,8 @@ function elapsedYears(a,b){
   return (p(b)-p(a))/(365.25*86400000);
 }
 // 每年報酬表底部：不複利累計、算術平均、複利年化（年數用基準日到最後一天的實際經過年數）
-function yearExtraHtml(yRows, keys, totalRets, startT, endT, rowCells, yStar){
-  const sum={}, mean={}, cagr={};
+function yearExtraHtml(yRows, keys, totalRets, startT, endT, rowCells, yStar, totalDds){
+  const sum={}, mean={}, cagr={}, dd={};
   const yrs=elapsedYears(startT,endT);
   keys.forEach(k=>{
     const vals=yRows.map(r=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1163,9 +1163,11 @@ function yearExtraHtml(yRows, keys, totalRets, startT, endT, rowCells, yStar){
     mean[k]=vals.length?s/vals.length:null;
     const tot=totalRets[k];
     cagr[k]=(tot!=null&&isFinite(tot)&&yrs>0)?(Math.pow(1+tot/100,1/yrs)-1)*100:null;
+    const d=totalDds&&totalDds[k];
+    dd[k]=(d!=null&&isFinite(d))?d:null;
   });
   const tr=(lab,r)=>`<tr class="summary"><td>${lab}</td>${rowCells(r,yStar(r))}</tr>`;
-  return tr("不複利累計",sum)+tr("平均年報酬（算術平均）",mean)+tr("年化報酬（複利）",cagr);
+  return tr("不複利累計",sum)+tr("平均年報酬（算術平均）",mean)+tr("年化報酬（複利）",cagr)+tr("最大回撤",dd);
 }
 
 function renderRot(){
@@ -1243,9 +1245,10 @@ function renderRot(){
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
   const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.dl2,st.dl2)}${cell(r.d21,st.d21)}`;
   const yTot={d21:d21Y.ret,dl2:dl2Y.ret,spHold:hs5.ret,nqHold:hn5.ret,one:oneY.ret};
+  const yDd={d21:d21Y.dd,dl2:dl2Y.dd,spHold:hs5.dd,nqHold:hn5.dd,one:oneY.dd};
   document.getElementById("ryears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar);
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
 }
 
 
@@ -1933,9 +1936,10 @@ function renderLev2(){
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
   const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.d21,st.d21)}`;
   const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,dl2:dl2_5.ret,d21:d21_5.ret};
+  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:two5.dd,dl2:dl2_5.dd,d21:d21_5.dd};
   document.getElementById("lyears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar);
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
 }
 
 let DL2O_CACHE={};
@@ -2104,9 +2108,10 @@ function renderDl2(){
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
   const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.d21,st.d21)}`;
   const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:lv5.ret,dl2:dl5.ret,d21:d21_5.ret};
+  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:lv5.dd,dl2:dl5.dd,d21:d21_5.dd};
   document.getElementById("dlyears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar);
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
 }
 
 let bchart=null, bSeg={s:[],n:[],best:[],lev:[],b21:[],d21:[]};
@@ -2257,9 +2262,10 @@ function renderB21(){
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
   const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.b21,st.b21)}${cell(r.d21,st.d21)}`;
   const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,dl2:dl2_5.ret,b21:b21_5.ret,d21:d21_5.ret};
+  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:two5.dd,dl2:dl2_5.dd,b21:b21_5.dd,d21:d21_5.dd};
   document.getElementById("byears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar);
+  ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
 }
 function showView(name){
   document.getElementById("idxView").style.display=name==="idx"?"":"none";
