@@ -135,7 +135,7 @@ h2{font-size:16px;margin:22px 0 8px}
     </table></div>
     <h2>每年報酬</h2>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>直接進場2倍槓桿</th><th>直接進場牛2熊1</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>直接進場2倍槓桿</th><th>直接進場2倍(MINUS)</th><th>直接進場牛2熊1</th></tr></thead>
       <tbody id="ryears"></tbody>
     </table></div>
   </div>
@@ -168,7 +168,7 @@ h2{font-size:16px;margin:22px 0 8px}
     </table></div>
     <h2>每年報酬</h2>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th>直接進場2倍槓桿</th><th>直接進場牛2熊1</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th>直接進場2倍槓桿</th><th>直接進場2倍(MINUS)</th><th>直接進場牛2熊1</th></tr></thead>
       <tbody id="lyears"></tbody>
     </table></div>
   </div>
@@ -201,7 +201,7 @@ h2{font-size:16px;margin:22px 0 8px}
     </table></div>
     <h2>每年報酬</h2>
     <div class="scroll"><table>
-      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th>直接進場2倍槓桿</th><th>直接進場牛2熊1</th></tr></thead>
+      <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th>直接進場2倍槓桿</th><th>直接進場2倍(MINUS)</th><th>直接進場牛2熊1</th></tr></thead>
       <tbody id="dlyears"></tbody>
     </table></div>
   </div>
@@ -1206,7 +1206,7 @@ function renderRot(){
   document.getElementById("rlegStop").style.display="";
   rchart.timeScale().fitContent();
   document.getElementById("rstate").innerHTML=statusHtml(bestStatusItems(best5, {lev2:false}));
-  const oneY=best5, d21Y=direct2xB21(bF), dl2Y=directLev2(bF);
+  const oneY=best5, d21Y=direct2xB21(bF), dl2Y=directLev2(bF), dmY=directLev2Minus(bF);
   const line=(lab,a,b)=>`${lab}：${BL} 至今 ${col(a.ret)}（最大回撤 ${a.dd.toFixed(2)}%），${FL} ${col(b.ret)}（最大回撤 ${b.dd.toFixed(2)}%）`;
   document.getElementById("rsumA").innerHTML=`<b style="color:var(--stop-line)">保守策略 1 倍</b>：${BL} 至今 ${col(best25.ret)}（最大回撤 ${best25.dd.toFixed(2)}%），${FL} ${col(best5.ret)}（最大回撤 ${best5.dd.toFixed(2)}%），切換 ${best25.sw} 次（停損 ${best25.stopN} 次）／ ${best5.sw} 次（停損 ${best5.stopN} 次）`;
   document.getElementById("rsumB").innerHTML=[
@@ -1236,10 +1236,11 @@ function renderRot(){
       nqHold:(oneY.nq[end]/oneY.nq[start]-1)*100,
       d21:(d21Y.vals[end-bF]/d21Y.vals[start-bF]-1)*100,
       dl2:(dl2Y.vals[end-bF]/dl2Y.vals[start-bF]-1)*100,
+      dm:(dmY.vals[end-bF]/dmY.vals[start-bF]-1)*100,
       one:(oneY.vals[end-bF]/oneY.vals[start-bF]-1)*100
     });
   }
-  const yKeys=["spHold","nqHold","one","dl2","d21"];
+  const yKeys=["spHold","nqHold","one","dl2","dm","d21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
     if(!vals.length) return {};
@@ -1248,9 +1249,9 @@ function renderRot(){
     return f;
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
-  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.dl2,st.dl2)}${cell(r.d21,st.d21)}`;
-  const yTot={d21:d21Y.ret,dl2:dl2Y.ret,spHold:hs5.ret,nqHold:hn5.ret,one:oneY.ret};
-  const yDd={d21:d21Y.dd,dl2:dl2Y.dd,spHold:hs5.dd,nqHold:hn5.dd,one:oneY.dd};
+  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.dl2,st.dl2)}${cell(r.dm,st.dm)}${cell(r.d21,st.d21)}`;
+  const yTot={d21:d21Y.ret,dl2:dl2Y.ret,dm:dmY.ret,spHold:hs5.ret,nqHold:hn5.ret,one:oneY.ret};
+  const yDd={d21:d21Y.dd,dl2:dl2Y.dd,dm:dmY.dd,spHold:hs5.dd,nqHold:hn5.dd,one:oneY.dd};
   document.getElementById("ryears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
@@ -1643,8 +1644,23 @@ function direct2xB21(base){
 // 不用 2倍槓桿策略的 200 日線／斜率進場條件，也不用牛2熊1 的牛熊過濾。
 const DL2_LABEL='<span style="color:var(--dl2-line);font-weight:600">直接進場2倍槓桿</span>';
 let DL2_CACHE={};
-function directLev2(base){
-  if(DL2_CACHE[base]) return DL2_CACHE[base];
+// 那斯達克 20 日年化波動（最近 20 個日報酬的樣本標準差 × √252，單位 %）
+function nqVol20(nq){
+  const n=nq.length, out=new Array(n).fill(null), w=20;
+  for(let i=w;i<n;i++){
+    let s=0,s2=0;
+    for(let k=i-w+1;k<=i;k++){ const r=nq[k]/nq[k-1]-1; s+=r; s2+=r*r; }
+    const m=s/w;
+    out[i]=Math.sqrt(Math.max(0,(s2-w*m*m)/(w-1)))*Math.sqrt(252)*100;
+  }
+  return out;
+}
+// 直接進場2倍(MINUS)：與直接進場2倍槓桿完全相同，只是原本持有 2 倍的日子，若前一日收盤算出的那斯達克 20 日年化波動高於 30%，當天改用 1 倍。
+const DM_VOL_MAX=30;
+function directLev2Minus(base){ return directLev2(base,true); }
+function directLev2(base,minus){
+  const ck=minus?base+"m":base;
+  if(DL2_CACHE[ck]) return DL2_CACHE[ck];
   const one=rotationMa60Combo(base, DL2_PAUSE_OPT);
   const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length;
   const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
@@ -1652,6 +1668,7 @@ function directLev2(base){
   const stateAm=new Array(n).fill("init");
   { let stx="init"; for(let i=base+1;i<n;i++){ stateAm[i]=stx; stx=nextSt(stx,byI[i]); } }
   const rsi=wilderRsi(nq,14);
+  const vol=minus?nqVol20(nq):null;
   const mask=new Array(n).fill(false), exitWhy=new Array(n).fill(null);
   { let in2x=false, was=false;
     for(let t=base;t<n-1;t++){
@@ -1670,12 +1687,12 @@ function directLev2(base){
   for(let i=base+1;i<n;i++){
     const rOne=one.vals[i-base]/one.vals[i-base-1]-1;
     let r=rOne;
-    if(st==="N" && mask[i-1]){ r=2*(nq[i]/nq[i-1]-1)-LEV2_FEE_DAILY; n2++; }
+    if(st==="N" && mask[i-1] && !(minus && vol[i-1]!=null && vol[i-1]>DM_VOL_MAX)){ r=2*(nq[i]/nq[i-1]-1)-LEV2_FEE_DAILY; n2++; }
     w*=(1+r); vals.push(w);
     st=nextSt(st,byI[i]);
   }
   let pk=0, dd=0; vals.forEach(x=>{ pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); });
-  return DL2_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, n2, mask, exitWhy};
+  return DL2_CACHE[ck]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, n2, mask, exitWhy};
 }
 
 function smaArr(arr,w){
@@ -1867,7 +1884,7 @@ function renderLev2(){
   const two25=lev2Overlay(b25), two5=lev2Overlay(bF);
   const one25=two25.one, one5=two5.one;
   const d21_25=direct2xB21(b25), d21_5=direct2xB21(bF);
-  const dl2_25=directLev2(b25), dl2_5=directLev2(bF);
+  const dl2_25=directLev2(b25), dl2_5=directLev2(bF), dm_5=directLev2Minus(bF);
   const line=(lab,a,b)=>`${lab}：${BL} 至今 ${col(a.ret)}（最大回撤 ${a.dd.toFixed(2)}%），${FL} ${col(b.ret)}（最大回撤 ${b.dd.toFixed(2)}%）`;
   const nqB=nqRows.findIndex(r=>r.t===sp[b25].t);
   const hs25=holdStats(sp,b25), hs5=holdStats(sp,bF);
@@ -1937,10 +1954,11 @@ function renderLev2(){
       one:(one5.vals[end-bF]/one5.vals[start-bF]-1)*100,
       two:(two5.vals[end-bF]/two5.vals[start-bF]-1)*100,
       dl2:(dl2_5.vals[end-bF]/dl2_5.vals[start-bF]-1)*100,
+      dm:(dm_5.vals[end-bF]/dm_5.vals[start-bF]-1)*100,
       d21:(d21_5.vals[end-bF]/d21_5.vals[start-bF]-1)*100
     });
   }
-  const yKeys=["spHold","nqHold","one","two","dl2","d21"];
+  const yKeys=["spHold","nqHold","one","two","dl2","dm","d21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
     if(!vals.length) return {};
@@ -1949,9 +1967,9 @@ function renderLev2(){
     return f;
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
-  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.d21,st.d21)}`;
-  const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,dl2:dl2_5.ret,d21:d21_5.ret};
-  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:two5.dd,dl2:dl2_5.dd,d21:d21_5.dd};
+  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.dm,st.dm)}${cell(r.d21,st.d21)}`;
+  const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,dl2:dl2_5.ret,dm:dm_5.ret,d21:d21_5.ret};
+  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:two5.dd,dl2:dl2_5.dd,dm:dm_5.dd,d21:d21_5.dd};
   document.getElementById("lyears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
@@ -2039,7 +2057,7 @@ function renderDl2(){
   const lv25=lev2Overlay(b25), lv5=lev2Overlay(bF);
   const one25=rotation(b25,true,true,true), one5=rotation(bF,true,true,true);
   const d21_25=direct2xB21(b25), d21_5=direct2xB21(bF);
-  const dl2_25=directLev2(b25), dl2_5=directLev2(bF);
+  const dl2_25=directLev2(b25), dl2_5=directLev2(bF), dm_5=directLev2Minus(bF);
   const line=(lab,a,b)=>`${lab}：${BL} 至今 ${col(a.ret)}（最大回撤 ${a.dd.toFixed(2)}%），${FL} ${col(b.ret)}（最大回撤 ${b.dd.toFixed(2)}%）`;
   const nqB=nqRows.findIndex(r=>r.t===sp[b25].t);
   const hs25=holdStats(sp,b25), hs5=holdStats(sp,bF);
@@ -2109,10 +2127,11 @@ function renderDl2(){
       one:(one5.vals[end-bF]/one5.vals[start-bF]-1)*100,
       two:(lv5.vals[end-bF]/lv5.vals[start-bF]-1)*100,
       dl2:(dl5.vals[end-bF]/dl5.vals[start-bF]-1)*100,
+      dm:(dm_5.vals[end-bF]/dm_5.vals[start-bF]-1)*100,
       d21:(d21_5.vals[end-bF]/d21_5.vals[start-bF]-1)*100
     });
   }
-  const yKeys=["spHold","nqHold","one","two","dl2","d21"];
+  const yKeys=["spHold","nqHold","one","two","dl2","dm","d21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
     if(!vals.length) return {};
@@ -2121,9 +2140,9 @@ function renderDl2(){
     return f;
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
-  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.d21,st.d21)}`;
-  const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:lv5.ret,dl2:dl5.ret,d21:d21_5.ret};
-  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:lv5.dd,dl2:dl5.dd,d21:d21_5.dd};
+  const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.dm,st.dm)}${cell(r.d21,st.d21)}`;
+  const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:lv5.ret,dl2:dl5.ret,dm:dm_5.ret,d21:d21_5.ret};
+  const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:lv5.dd,dl2:dl5.dd,dm:dm_5.dd,d21:d21_5.dd};
   document.getElementById("dlyears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
