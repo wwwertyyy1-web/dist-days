@@ -175,12 +175,14 @@ h2{font-size:16px;margin:22px 0 8px}
   <div id="b21View" style="display:none">
     <div id="bstate"></div>
     <div id="bchart" style="height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px"></div>
+    <div class="hint" id="bchartNote">圖上每條線都是每年年初重設為 100，不跨年複利。</div>
     <div class="legend" id="blegend">
-      <span><i style="background:#1a73e8"></i>S&amp;P 500（<span class="firstLbl">2021/11/24</span> = 100）</span>
-      <span><i style="background:var(--ftd)"></i>Nasdaq（<span class="firstLbl">2021/11/24</span> = 100）</span>
+      <span><i style="background:#1a73e8"></i>S&amp;P 500（每年年初 = 100）</span>
+      <span><i style="background:var(--ftd)"></i>Nasdaq（每年年初 = 100）</span>
       <span><i style="background:var(--stop-line)"></i>保守策略</span>
       <span><i style="background:var(--lev2-line)"></i>2倍槓桿策略</span>
       <span><i style="background:var(--b21-line)"></i><span class="b21-star">★</span>牛2熊1策略</span>
+      <span><i style="background:var(--d21-line)"></i>直接進場牛2熊1</span>
       <span><b style="color:#4cc3ff">▲</b> QQQ</span>
       <span><b style="color:#ffa040">▲</b> QLD</span>
       <span><b style="color:#7ab8ff">▼</b> VOO</span>
@@ -1549,7 +1551,50 @@ function renderLev2(){
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret,d21:d21_5.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret,d21:d21_5.ret}))}</tr>`;
 }
 
-let bchart=null, bS=null, bN=null, bBest=null, bLev=null, bB21=null;
+let bchart=null, bSeg={s:[],n:[],best:[],lev:[],b21:[],d21:[]};
+
+function yearResetData(sp, valAt, pF, bF){
+  const n=sp.length, out=[];
+  let year=null, base=null;
+  for(let i=pF;i<n;i++){
+    const y=+sp[i].t.slice(0,4);
+    if(y!==year){
+      const b=Math.max(i-1,bF);
+      base=valAt(b);
+      year=y;
+    }
+    const v=valAt(i);
+    if(base && base!==0 && v!=null && isFinite(v)) out.push({time:sp[i].t,value:v/base*100});
+  }
+  return out;
+}
+function yearResetSegments(sp, valAt, pF, bF){
+  const pts=yearResetData(sp,valAt,pF,bF), segs=[], map={};
+  for(const p of pts){
+    const y=p.time.slice(0,4);
+    if(!map[y]){ map[y]=[]; segs.push(map[y]); }
+    map[y].push(p);
+  }
+  return segs;
+}
+function setYearSegments(bucket, segs, opts, markers){
+  while(bucket.length<segs.length) bucket.push(bchart.addLineSeries(opts));
+  for(let i=0;i<bucket.length;i++){
+    if(i<segs.length){
+      bucket[i].setData(segs[i]);
+      bucket[i].applyOptions({lastValueVisible:i===segs.length-1,priceLineVisible:false});
+      if(markers){
+        const y=segs[i][0].time.slice(0,4);
+        bucket[i].setMarkers(markers.filter(m=>m.time.slice(0,4)===y));
+      }else bucket[i].setMarkers([]);
+    }else{
+      bucket[i].setData([]);
+      bucket[i].setMarkers([]);
+      bucket[i].applyOptions({lastValueVisible:false,priceLineVisible:false});
+    }
+  }
+}
+
 function renderB21(){
   applyCashWording();
   const sp=ALL.data["S&P 500"], nqRows=ALL.data["Nasdaq"];
@@ -1571,24 +1616,27 @@ function renderB21(){
     bchart=LightweightCharts.createChart(document.getElementById("bchart"),{
       layout:{background:{color:css("--panel")},textColor:css("--mute")},
       grid:{vertLines:{color:css("--line")},horzLines:{color:css("--line")}},
-      rightPriceScale:{borderColor:css("--line")},timeScale:{borderColor:css("--line"),minBarSpacing:0.01},autoSize:true});
+      rightPriceScale:{borderColor:css("--line"),mode:0},timeScale:{borderColor:css("--line"),minBarSpacing:0.01},autoSize:true});
     const o={lineWidth:2,priceLineVisible:false};
-    bS=bchart.addLineSeries({...o,color:"#1a73e8"});
-    bN=bchart.addLineSeries({...o,color:css("--ftd")});
-    bBest=bchart.addLineSeries({...o,color:css("--stop-line")});
-    bLev=bchart.addLineSeries({...o,color:css("--lev2-line")});
-    bB21=bchart.addLineSeries({...o,color:css("--b21-line"),lineWidth:3});
+    bSeg.opts={
+      s:{...o,color:"#1a73e8"},
+      n:{...o,color:css("--ftd")},
+      best:{...o,color:css("--stop-line")},
+      lev:{...o,color:css("--lev2-line")},
+      b21:{...o,color:css("--b21-line"),lineWidth:3},
+      d21:{...o,color:css("--d21-line")}
+    };
   }
-  bS.setData(sp.slice(pF).map(r=>({time:r.t,value:r.c/sp[bF].c*100})));
-  bN.setData(sp.slice(pF).map((r,k)=>({time:r.t,value:two5.nq[pF+k]/two5.nq[bF]*100})));
-  bBest.setData(one5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
-  bLev.setData(two5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
-  bB21.setData(b21_5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
   const mkHold=sw=>sw.filter(s=>s.i>=pF).map(s=>{
     const st=lev2MarkStyle(s);
     return {time:sp[s.i].t, position:st.pos, shape:st.shape, color:st.color, text:s.text};
   });
-  bB21.setMarkers(mkHold(b21_5.holdSwitches||[]));
+  setYearSegments(bSeg.s, yearResetSegments(sp,i=>sp[i].c,pF,bF), bSeg.opts.s);
+  setYearSegments(bSeg.n, yearResetSegments(sp,i=>two5.nq[i],pF,bF), bSeg.opts.n);
+  setYearSegments(bSeg.best, yearResetSegments(sp,i=>one5.vals[i-bF],pF,bF), bSeg.opts.best);
+  setYearSegments(bSeg.lev, yearResetSegments(sp,i=>two5.vals[i-bF],pF,bF), bSeg.opts.lev);
+  setYearSegments(bSeg.b21, yearResetSegments(sp,i=>b21_5.vals[i-bF],pF,bF), bSeg.opts.b21, mkHold(b21_5.holdSwitches||[]));
+  setYearSegments(bSeg.d21, yearResetSegments(sp,i=>d21_5.vals[i-bF],pF,bF), bSeg.opts.d21);
   bchart.timeScale().fitContent();
   const last=(b21_5.holdSwitches||[]).at(-1);
   const posNow=b21_5.hold || (last?last.to:cashWord());
