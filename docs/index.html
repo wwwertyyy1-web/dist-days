@@ -131,7 +131,6 @@ h2{font-size:16px;margin:22px 0 8px}
       <tbody id="rtable"></tbody>
     </table></div>
     <h2>每年報酬</h2>
-    <div class="hint" id="ryearCap" style="display:none"></div>
     <div class="scroll"><table>
       <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th><span class="b21-star">★</span>牛2熊1策略</th><th>直接進場牛2熊1</th></tr></thead>
       <tbody id="ryears"></tbody>
@@ -166,7 +165,6 @@ h2{font-size:16px;margin:22px 0 8px}
       <tbody id="leps"></tbody>
     </table></div>
     <h2>每年報酬</h2>
-    <div class="hint" id="lyearCap" style="display:none"></div>
     <div class="scroll"><table>
       <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th><span class="b21-star">★</span>牛2熊1策略</th><th>直接進場牛2熊1</th></tr></thead>
       <tbody id="lyears"></tbody>
@@ -175,7 +173,6 @@ h2{font-size:16px;margin:22px 0 8px}
   <div id="b21View" style="display:none">
     <div id="bstate"></div>
     <div id="bchart" style="height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px"></div>
-    <div class="hint" id="bchartNote">圖上每條線都是每年年初重設為 100，不跨年複利。</div>
     <div class="legend" id="blegend">
       <span><i style="background:#1a73e8"></i>S&amp;P 500（每年年初 = 100）</span>
       <span><i style="background:var(--ftd)"></i>Nasdaq（每年年初 = 100）</span>
@@ -202,7 +199,6 @@ h2{font-size:16px;margin:22px 0 8px}
       <tbody id="bregs"></tbody>
     </table></div>
     <h2>每年報酬</h2>
-    <div class="hint" id="byearCap" style="display:none"></div>
     <div class="scroll"><table>
       <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>保守策略</th><th>2倍槓桿策略</th><th><span class="b21-star">★</span>牛2熊1策略</th><th>直接進場牛2熊1</th></tr></thead>
       <tbody id="byears"></tbody>
@@ -1080,8 +1076,6 @@ function renderRot(){
       one:(oneY.vals[end-bF]/oneY.vals[start-bF]-1)*100
     });
   }
-  document.getElementById("ryearCap").textContent = D21_NOTE;
-  document.getElementById("ryearCap").style.display = "";
   const yKeys=["spHold","nqHold","one","b21","d21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1368,7 +1362,6 @@ function rotationMa60Combo(base){
 // 直接進場牛2熊1：持有那斯達克（進出 = 保守策略訊號 + 月線三日出場，見 rotationMa60Combo）時一律用 2 倍（QLD = 2 × 那斯達克日報酬 − 每年 0.95%），
 // RSI14 收盤超過 75 隔日起降為 1 倍，回到 65 以下再改回 2 倍；再套用牛2熊1 過濾（標普連續 3 天收在 200 日均線下改 1 倍，單日站回隔日回 2 倍）。不設急跌例外。
 const D21_LABEL='<span style="color:var(--d21-line);font-weight:600">直接進場牛2熊1</span>';
-const D21_NOTE="直接進場牛2熊1：保守策略進出（標普頭部、那斯達克頭部、2% 停損、停損後快速確立），持有那斯達克時直接用 2 倍（QLD），RSI14 超過 75 降為 1 倍、回到 65 以下改回 2 倍；標普連續 3 天收在 200 日均線下改 1 倍，單日站回均線隔日回 2 倍。另加兩條規則：(1) 標普收在 200 日均線下進場的部位，若先收盤站上月線（20 日均線），且當天或之後收盤站上季線（60 日均線），之後收盤跌破月線連續 3 天沒站回，第 3 天收盤出場改持 BOXX（持有那斯達克看那斯達克的均線，換成標普後看標普的）。(2) 月線出場當天視為標普頭部，從隔天起重新找標普漲勢確立，也可以用快速確立再進場且不受停損價限制，但標普收在 200 日均線下時快速確立不能用；官方漲勢確立、快速確立、重算的漲勢確立，誰先到就先進場。";
 let D21_CACHE={};
 function direct2xB21(base){
   if(D21_CACHE[base]) return D21_CACHE[base];
@@ -1677,8 +1670,6 @@ function renderLev2(){
       d21:(d21_5.vals[end-bF]/d21_5.vals[start-bF]-1)*100
     });
   }
-  document.getElementById("lyearCap").textContent=D21_NOTE;
-  document.getElementById("lyearCap").style.display="";
   const yKeys=["spHold","nqHold","one","two","b21","d21"];
   const yStar=r=>{
     const vals=yKeys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1838,8 +1829,6 @@ function renderB21(){
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
   const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.b21,st.b21)}${cell(r.d21,st.d21)}`;
-  document.getElementById("byearCap").textContent=D21_NOTE;
-  document.getElementById("byearCap").style.display="";
   document.getElementById("byears").innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret,d21:d21_5.ret},yStar({spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,b21:b21_5.ret,d21:d21_5.ret}))}</tr>`;
