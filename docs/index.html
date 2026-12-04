@@ -80,9 +80,11 @@ h2{font-size:16px;margin:22px 0 8px}
     <span><i style="background:var(--up)"></i>頭部確立 ■（S&amp;P 500 預設只看出貨日，Nasdaq 預設出貨日或死亡交叉）</span>
     <span><i style="background:#d6338a"></i>反彈第一天 ●（標「反1」的是促成漲勢確立或目前進行中的那一次）</span>
     <span><i style="background:var(--ftd)"></i>漲勢確立 ▲</span>
-    <span><b style="color:var(--rise)">▲</b> 進場（本指數策略；括號為觸發訊號：標普確立／NQ 確立＝官方漲勢，快速確立＝停損後買回）</span>
-    <span><b style="color:var(--fall)">●</b> 停損（本指數收盤低於進場日 2%）</span>
-    <span><b style="color:#ffbf00">▼</b> 出場（本指數頭部確立）</span>
+    <span><b style="color:var(--rise)">▲</b> 進場（標普確立／NQ 確立／快速確立／重算）</span>
+    <span><b style="color:#1a73e8">▼</b> 換成標普</span>
+    <span><b style="color:var(--fall)">●</b> 停損</span>
+    <span><b style="color:#ffbf00">▼</b> 出場（頭部確立）</span>
+    <span><b style="color:var(--ma200)">■</b> 200日出場</span>
     <span><i style="background:var(--stall)"></i>MA20</span>
     <span><i style="background:var(--ftd)"></i>MA50</span>
     <span><i style="background:var(--ma200)"></i>200 日均線（紫）</span>
@@ -610,13 +612,16 @@ function render(){
       : "";
     ex.style.display = extra.length ? "" : "none"; }
   const st=indexStopStrategy(rows, a);
-  st.log.forEach(x=>{
-    if(x.i<off) return;
-    const t=rows[x.i].t;
-    if(x.act==="enter") m.push({time:t,position:"belowBar",shape:"arrowUp",color:css("--rise"),text:idxEntryText(x,current)});
-    else if(x.act==="stop") m.push({time:t,position:"aboveBar",shape:"circle",color:css("--fall"),text:"停損"});
-    else if(x.act==="exit") m.push({time:t,position:"aboveBar",shape:"arrowDown",color:"#ffbf00",text:"出場"});
-  });
+  if(ALL && ALL.data && ALL.data["S&P 500"] && ALL.data["Nasdaq"]){
+    const spRows=ALL.data["S&P 500"];
+    const t0=shown.length?shown[0].t:START;
+    rotation(fullIdx(spRows),true,true,true).log.forEach(x=>{
+      const t=spRows[x.i].t;
+      if(t<t0) return;
+      const mk=rotKlineMarker(x,t);
+      if(mk) m.push(mk);
+    });
+  }
   m.sort((x,y)=>x.time<y.time?-1:1);
   candle.setMarkers(m.filter(x=>!SP_BEAR_BY_T[x.time]));
   candleBear.setMarkers(m.filter(x=>!!SP_BEAR_BY_T[x.time]));
@@ -998,6 +1003,23 @@ function rallyHtml(parts){
   }).map(x=>`<div class="rally">${x}</div>`).join("");
 }
 let STRAT_CACHE=null;
+function rotKlineMarker(x, t){
+  if(x.act==="stop") return {time:t,position:"aboveBar",shape:"circle",color:css("--fall"),text:"停損"};
+  if(x.act==="sp") return {time:t,position:"aboveBar",shape:"arrowDown",color:"#1a73e8",text:"標普"};
+  if(x.act==="cash"){
+    if(x.ruleExit || x.why===MA200_TOUCH_WHY) return {time:t,position:"aboveBar",shape:"square",color:css("--ma200"),text:"200日"};
+    return {time:t,position:"aboveBar",shape:"arrowDown",color:"#ffbf00",text:"出場"};
+  }
+  if(x.act==="nq"){
+    const w=x.why||"";
+    let text="進場（標普確立）";
+    if(x.synthFtd || w.includes("碰線出場視為頭部後重算")) text="進場（重算）";
+    else if(x.customFtd || w.includes("快速確立") || w.includes("重新確立")) text="進場（快速確立）";
+    else if(w.includes("Nasdaq 漲勢")) text="進場（NQ 確立）";
+    return {time:t,position:"belowBar",shape:"arrowUp",color:css("--rise"),text};
+  }
+  return null;
+}
 function entryText(x){
   const w=x.why||"";
   if(x.customFtd || w.includes("快速確立") || w.includes("重新確立")) return "進場（快速確立）";
