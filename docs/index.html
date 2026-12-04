@@ -1222,14 +1222,157 @@ function bull2bear1(base){
   return B21_CACHE[base]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, nSwitch, nLevDiff, nPosDiff, switches, holdSwitches, hold:held, useTwo:useH, bear:bearH, one, two, confirmDays:N};
 }
 
-// 直接進場牛2熊1：持有那斯達克（進出與保守策略同一套訊號）時一律用 2 倍（QLD = 2 × 那斯達克日報酬 − 每年 0.95%），
+// 直接進場牛2熊1 用的進出場：保守策略的進出（含 2% 停損、停損後快速確立），再加上「200 日均線下進場的月線三日出場」。
+// 月線三日出場：進場當天標普收盤低於 200 日均線的部位，須先收盤站上月線（20 日均線），且當天或之後收盤站上季線（60 日均線）；
+// 兩個條件都達成後，若再收盤跌破月線、連續 3 個交易日沒站回，第 3 天收盤出場改持 BOXX。持有那斯達克看那斯達克的均線，換成標普後看標普的均線。
+// 月線出場當天視為標普頭部，從隔天起重算標普漲勢確立（反彈第 4～15 天）；同時可用快速確立再進場，不受「不得高於停損價」限制，但標普收盤低於 200 日均線時快速確立不能用。
+// 官方漲勢確立、快速確立、重算的漲勢確立，誰先到就先進場。
+let MA60C_CACHE={};
+function rotationMa60Combo(base){
+  if(MA60C_CACHE[base]) return MA60C_CACHE[base];
+  const sp=ALL.data["S&P 500"], n=sp.length, E=rotEvents(), nq=E.nq;
+  ensureBear();
+  const boxx=alignCarry(sp, mapClose(ALL.data.BOXX)), bil=alignCarry(sp, mapClose(ALL.data.BIL)), irx=alignCarry(sp, mapClose(ALL.data.IRX));
+  const cashName=cashWord();
+  const spC=sp.map(r=>r.c);
+  const spMa20=smaArr(spC,20), nqMa20=smaArr(nq,20), spMa60=smaArr(spC,60), nqMa60=smaArr(nq,60);
+  const pmaxSp=E.pmaxSp;
+  let w=1, st="init", sw=0, stopN=0;
+  let prot=null, scanOn=false, att=null, lastStopPx=null, pendingSpTop=null;
+  let tagged=null, skipPriceCap=false, synthHead=null, synthAtt=null, openRuleExit=false;
+  const vals=[1], log=[];
+  const NAME={init:"S&P 500（起手）",N:"Nasdaq",S:"S&P 500",cash:cashName};
+  const add=(i,act,from,to,why,extra)=>{ sw++; if(act==="stop") stopN++; log.push({i,act,from,to,why,v:w,...(extra||{})}); };
+  const scanDay=t=>{
+    if(t<1) return null;
+    const up=sp[t].c>sp[t-1].c;
+    if(!att){ if(up) att={d1:t,low:Math.min(sp[t].l,sp[t-1].l)}; return null; }
+    if(sp[t].l<att.low){ att=up?{d1:t,low:Math.min(sp[t].l,sp[t-1].l)}:null; return null; }
+    const k=t-att.d1+1;
+    if(k>=2){
+      const pct=(sp[t].c/sp[t-1].c-1)*100;
+      const big=pct>=FTD_DEFAULT["S&P 500"] || (P.ftdAth && sp[t].c>pmaxSp[t]);
+      if(big && sp[t].v>sp[t-1].v){ const info={d1:att.d1,ftd_i:t,k,custom:true}; att=null; return info; }
+    }
+    return null;
+  };
+  const stepSynth=(t,a)=>{
+    const up=sp[t].c>sp[t-1].c;
+    if(!a) return {att:up?{d1:t,low:Math.min(sp[t].l,sp[t-1].l)}:null, hit:null};
+    if(sp[t].l<a.low) return {att:up?{d1:t,low:Math.min(sp[t].l,sp[t-1].l)}:null, hit:null};
+    const k=t-a.d1+1;
+    if(k>=4 && k<=P.ftdMax){
+      const pct=(sp[t].c/sp[t-1].c-1)*100;
+      const big=pct>=FTD_DEFAULT["S&P 500"] || (P.ftdAth && sp[t].c>pmaxSp[t]);
+      if(big && sp[t].v>sp[t-1].v) return {att:null, hit:{k}};
+    } else if(k>P.ftdMax){
+      return {att:up?{d1:t,low:Math.min(sp[t].l,sp[t-1].l)}:null, hit:null};
+    }
+    return {att:a, hit:null};
+  };
+  // 月線出場條件：先收盤站上月線，且當天或之後收盤站上季線，兩者都成立後，收盤跌破月線連續 3 天
+  const checkRule=(i,stNow)=>{
+    if(!tagged || stNow==="cash") return false;
+    const c=stNow==="N"?nq[i]:sp[i].c;
+    const m20=stNow==="N"?nqMa20[i]:spMa20[i];
+    const m60=stNow==="N"?nqMa60[i]:spMa60[i];
+    if(m20==null) return false;
+    if(c>m20){ tagged.above20=true; tagged.streak=0; }
+    if(tagged.above20 && m60!=null && c>m60) tagged.above60=true;
+    if(tagged.above20 && tagged.above60) tagged.armed=true;
+    if(c<m20 && tagged.armed){
+      tagged.streak++;
+      if(tagged.streak>=3) return true;
+    }
+    return false;
+  };
+  const tagEntry=i=>{
+    if(!isSpBearAt(i)){ tagged=null; return; }
+    tagged={above20:false, above60:false, armed:false, streak:0};
+    checkRule(i,"N");
+  };
+  for(let i=base+1;i<n;i++){
+    const rs=sp[i].c/sp[i-1].c-1, rn=nq[i]/nq[i-1]-1, rc=cashRet(i,boxx,bil,irx,sp);
+    if(st==="init"||st==="S") w*=1+rs;
+    else if(st==="N") w*=1+rn;
+    else if(st==="cash") w*=1+rc;
+    vals.push(w);
+    const from=NAME[st];
+    if(E.spTop.has(i)){
+      if(!(st==="cash" && scanOn)){
+        att=null; scanOn=false;
+        if(st!=="cash"){
+          if(spNearAbove200(i)){ pendingSpTop={i,t:sp[i].t}; }
+          else { pendingSpTop=null; st="cash"; prot=null; tagged=null; synthHead=null; synthAtt=null; skipPriceCap=false; add(i,"cash",from,cashName,"S&P 500 頭部確立"); continue; }
+        } else if(synthHead!=null && i>synthHead){ synthHead=i; synthAtt=null; }
+      }
+    }
+    if(pendingSpTop && st!=="cash" && spBelow200(i)){
+      pendingSpTop=null; st="cash"; prot=null; att=null; scanOn=false; tagged=null; synthHead=null; synthAtt=null; skipPriceCap=false;
+      add(i,"cash",from,cashName,"S&P 500 頭部確立（延後至跌破 200 日均線）");
+      continue;
+    }
+    if(st==="N" && prot!==null && i>prot.ftd_i){
+      if(stopShouldFire(prot, nq[i], prot.nq_ftd_close)){
+        const dd=(nq[i]/prot.nq_ftd_close-1)*100, ftdDate=sp[prot.ftd_i].t;
+        pendingSpTop=null; st="cash"; prot=null; att=null; scanOn=true; lastStopPx=nq[i];
+        tagged=null; synthHead=null; synthAtt=null; skipPriceCap=false;
+        add(i,"stop",from,cashName,"停損：那斯達克收盤低於確立日收盤 2%",{ftdDate,stopDd:dd});
+        continue;
+      }
+    }
+    if(tagged && st!=="cash"){
+      if(checkRule(i,st)){
+        pendingSpTop=null; prot=null;
+        add(i,"cash",from,cashName,"200 日均線下進場：反彈過月線並站上季線後，跌破月線三日未站回",{ruleExit:true});
+        st="cash"; tagged=null; att=null; openRuleExit=true;
+        scanOn=true; skipPriceCap=true; lastStopPx=nq[i];
+        synthHead=i; synthAtt=null;
+        continue;
+      }
+    }
+    let synthHit=null;
+    if(st==="cash" && synthHead!=null && i>synthHead){
+      const s=stepSynth(i,synthAtt); synthAtt=s.att; synthHit=s.hit;
+    }
+    const custom=(scanOn && st==="cash") ? scanDay(i) : null;
+    const chaseBlock=!skipPriceCap && lastStopPx!=null && nq[i]>lastStopPx;
+    const customOk=custom && !isSpBearAt(i) && !chaseBlock;
+    const officialSpFtd=E.spFtd.has(i) && st!=="N";
+    const synthOk=!!(synthHit && st!=="N");
+    if((officialSpFtd || customOk || synthOk) && st!=="N"){
+      let why;
+      if(officialSpFtd) why="S&P 500 漲勢確立";
+      else if(customOk) why=(openRuleExit?"S&P 500 漲勢確立（月線出場後快速確立，第 ":"S&P 500 漲勢確立（停損後快速確立，第 ")+custom.k+" 天）";
+      else why=`S&P 500 漲勢確立（月線出場視為頭部後重算，第 ${synthHit.k} 天）`;
+      pendingSpTop=null; st="N";
+      prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false, aboveStreak:0};
+      att=null; scanOn=false; skipPriceCap=false; synthHead=null; synthAtt=null; openRuleExit=false;
+      add(i,"nq",from,"Nasdaq",why);
+      tagEntry(i);
+      continue;
+    }
+    if(E.spFtd.has(i) && st==="N" && pendingSpTop) pendingSpTop=null;
+    if(st==="N" && E.nqTop.has(i)){ pendingSpTop=null; st="S"; prot=null; add(i,"sp",from,"S&P 500","Nasdaq 頭部確立"); continue; }
+    if(st==="S" && E.nqFtd.has(i)){
+      pendingSpTop=null; st="N";
+      prot={ftd_i:i, nq_ftd_close:nq[i], disarmed:false, aboveStreak:0};
+      add(i,"nq",from,"Nasdaq","Nasdaq 漲勢確立");
+      tagEntry(i);
+      continue;
+    }
+  }
+  let pk=0, dd=0; vals.forEach(x=>{pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1);});
+  return MA60C_CACHE[base]={vals, log, ret:(vals.at(-1)-1)*100, dd:dd*100, sw, stopN, nq};
+}
+// 直接進場牛2熊1：持有那斯達克（進出 = 保守策略訊號 + 月線三日出場，見 rotationMa60Combo）時一律用 2 倍（QLD = 2 × 那斯達克日報酬 − 每年 0.95%），
 // RSI14 收盤超過 75 隔日起降為 1 倍，回到 65 以下再改回 2 倍；再套用牛2熊1 過濾（標普連續 3 天收在 200 日均線下改 1 倍，單日站回隔日回 2 倍）。不設急跌例外。
 const D21_LABEL='<span style="color:var(--d21-line);font-weight:600">直接進場牛2熊1</span>';
-const D21_NOTE="直接進場牛2熊1：保守策略進出，持有那斯達克時直接用 2 倍（QLD），RSI14 超過 75 降為 1 倍、回到 65 以下改回 2 倍；標普連續 3 天收在 200 日均線下改 1 倍，單日站回均線隔日回 2 倍。";
+const D21_NOTE="直接進場牛2熊1：保守策略進出（標普頭部、那斯達克頭部、2% 停損、停損後快速確立），持有那斯達克時直接用 2 倍（QLD），RSI14 超過 75 降為 1 倍、回到 65 以下改回 2 倍；標普連續 3 天收在 200 日均線下改 1 倍，單日站回均線隔日回 2 倍。另加兩條規則：(1) 標普收在 200 日均線下進場的部位，若先收盤站上月線（20 日均線），且當天或之後收盤站上季線（60 日均線），之後收盤跌破月線連續 3 天沒站回，第 3 天收盤出場改持 BOXX（持有那斯達克看那斯達克的均線，換成標普後看標普的）。(2) 月線出場當天視為標普頭部，從隔天起重新找標普漲勢確立，也可以用快速確立再進場且不受停損價限制，但標普收在 200 日均線下時快速確立不能用；官方漲勢確立、快速確立、重算的漲勢確立，誰先到就先進場。";
 let D21_CACHE={};
 function direct2xB21(base){
   if(D21_CACHE[base]) return D21_CACHE[base];
-  const one=rotation(base,true,true,true);
+  const one=rotationMa60Combo(base);
   const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length, N=B21_CONFIRM_DAYS;
   ensureBear();
   const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
