@@ -22,6 +22,8 @@ h1{font-size:22px;margin:0 0 4px}
 .stat span{color:var(--mute);font-size:13px}
 .warn{color:var(--up);font-weight:600}
 #chart{height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.kTitle{font-size:16px;font-weight:600;margin:18px 0 8px;color:var(--ink)}
+#gSpChart,#gNqChart{height:480px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 18px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend i.band{border-radius:2px;width:14px;height:10px}.legend i.k{border-radius:2px;width:10px;height:12px;border:1px solid;box-sizing:border-box;vertical-align:-1px}.legend i.k-bear-up{background:var(--bear-up);border-color:var(--bear-up-border)}.legend i.k-bear-down{background:var(--bear-down);border-color:var(--bear-down-border)}
 .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:18px}
@@ -155,6 +157,10 @@ h2{font-size:16px;margin:22px 0 8px}
       <span><b style="color:var(--short)">■</b> 做空</span>
       <span><b style="color:var(--short)">●</b> 空單出場</span>
     </div>
+    <h3 class="kTitle">S&amp;P 500</h3>
+    <div id="gSpChart"></div>
+    <h3 class="kTitle">Nasdaq</h3>
+    <div id="gNqChart"></div>
     <h2>黃金策略結果</h2>
     <div id="dlsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="黃金策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="dlsumA" style="margin-top:4px"></div><div id="dlsumB"></div></div>
     <div class="hint cashNote" id="dlcashNote" style="display:none"></div>
@@ -342,13 +348,8 @@ function epsAt(t, st){
   }
   return null;
 }
-function hidePeRiver(){
-  if(peSeries) peSeries.forEach(s=>s.setData([]));
-  const el=document.getElementById("peLegend");
-  if(el) el.style.display="none";
-}
-function applyPeRiver(shown){
-  if(current!=="S&P 500" || !PE_STATE || !PE_STATE.ok || !peSeries || !shown || !shown.length){ hidePeRiver(); return; }
+function peRiverData(shown){
+  if(!PE_STATE || !PE_STATE.ok || !shown || !shown.length) return null;
   const data=PE_MULTS.map(()=>[]);
   let lastE=null;
   for(const r of shown){
@@ -357,7 +358,26 @@ function applyPeRiver(shown){
     lastE=e;
     PE_MULTS.forEach((m,i)=>data[i].push({time:r.t,value:+(e*m).toFixed(2)}));
   }
-  if(!data[0].length){ hidePeRiver(); return; }
+  if(!data[0].length) return null;
+  return {data, lastE};
+}
+function hidePeRiver(){
+  if(peSeries) peSeries.forEach(s=>s.setData([]));
+  const el=document.getElementById("peLegend");
+  if(el) el.style.display="none";
+}
+function applyPeOnWidget(W, shown){
+  if(!W || !W.peSeries) return;
+  const r=peRiverData(shown);
+  if(!r){ W.peSeries.forEach(s=>s.setData([])); return; }
+  const n=PE_MULTS.length;
+  for(let i=0;i<n;i++) W.peSeries[i].setData(r.data[n-1-i]);
+}
+function applyPeRiver(shown){
+  if(current!=="S&P 500" || !peSeries || !shown || !shown.length){ hidePeRiver(); return; }
+  const r=peRiverData(shown);
+  if(!r){ hidePeRiver(); return; }
+  const data=r.data, lastE=r.lastE;
   const n=PE_MULTS.length;
   for(let i=0;i<n;i++) peSeries[i].setData(data[n-1-i]);
   const peNow=shown.at(-1).c/lastE;
@@ -383,8 +403,9 @@ function loadShillerPe(){
         if(off<0) off=Math.max(0, rows.length-SHOW);
         applyPeRiver(extPlotCtx(rows,off).rows.concat(rows.slice(off)));
       }
+      if(typeof gK!=="undefined" && gK && gK.sp && gK.sp.lastPlot) applyPeOnWidget(gK.sp, gK.sp.lastPlot);
     })
-    .catch(()=>{ PE_STATE={ok:false}; hidePeRiver(); });
+    .catch(()=>{ PE_STATE={ok:false}; hidePeRiver(); if(typeof gK!=="undefined" && gK && gK.sp) applyPeOnWidget(gK.sp, null); });
 }
 
 let ALL, current, chart, candle, candleBear, vol, ma20S, ma50S, ma200S;
@@ -600,12 +621,13 @@ function extStrat(name){
   }
   EXT_S[key]=res; return res;
 }
-function extPlotCtx(rows, off){
+function extPlotCtx(rows, off, name){
+  name=name||current;
   const none={n:0,rows:[],ma20:[],ma50:[],ma200:[],mk:[],bear:()=>false};
   if(typeof HIST==="undefined" || !HIST.spo || off<=0) return none;
-  const pre=extHistRows(current, rows[0].t);
+  const pre=extHistRows(name, rows[0].t);
   if(!pre.length) return none;
-  const E=pre.length+off, rowsExt=pre.concat(rows), key=current+"|"+rows.length;
+  const E=pre.length+off, rowsExt=pre.concat(rows), key=name+"|"+rows.length;
   const aE=EXT_A[key]||(EXT_A[key]=analyze(rowsExt));
   const mk=[];
   aE.dist.filter(d=>d.i<E).forEach(d=>mk.push({time:rowsExt[d.i].t,position:"aboveBar",shape:"arrowDown",
@@ -620,9 +642,9 @@ function extPlotCtx(rows, off){
   });
   const cycTops=new Set(aE.cycles.map(c=>c.top));
   aE.allTops.filter(x=>!cycTops.has(x.i) && x.i<E).forEach(x=>mk.push({time:rowsExt[x.i].t,position:"belowBar",shape:"square",color:css("--gone"),text:"頭"}));
-  const S=extStrat(current), bm=extBearMap();
+  const S=extStrat(name), bm=extBearMap();
   S.log.forEach(x=>{ const t=S.sp[x.i].t; if(t>=START) return; const k=rotKlineMarker(x,t); if(k) mk.push(k); });
-  if(current==="Nasdaq") S.shorts.forEach(tr=>{
+  if(name==="Nasdaq") S.shorts.forEach(tr=>{
     const te=S.sp[tr.e].t;
     if(te<START) mk.push({time:te,position:"aboveBar",shape:"square",color:css("--short"),text:tr.kind==="A"?"做空A":"做空"});
     if(!tr.open){ const tx=S.sp[tr.xe].t; if(tx<START) mk.push({time:tx,position:"aboveBar",shape:"circle",color:css("--short"),text:"空單出場"}); }
@@ -633,6 +655,139 @@ function extPlotCtx(rows, off){
 function fitDefault(){
   const ts=chart.timeScale(); ts.fitContent();
   if(EXT_N && EXT_TOTAL>EXT_N+1) ts.setVisibleLogicalRange({from:EXT_N,to:EXT_TOTAL-1});
+}
+
+function makeIdxWidget(el, withPe){
+  const ch=LightweightCharts.createChart(el,{
+    layout:{background:{color:css("--panel")},textColor:css("--mute")},
+    grid:{vertLines:{color:css("--line")},horzLines:{color:css("--line")}},
+    rightPriceScale:{borderColor:css("--line")},timeScale:{borderColor:css("--line"),minBarSpacing:0.01},autoSize:true});
+  const W={chart:ch, peSeries:null};
+  if(withPe) W.peSeries=PE_MULTS.slice().reverse().map(m=>ch.addAreaSeries({
+    lineColor:css("--pe"+m+"-line"), topColor:css("--pe"+m+"-fill"), bottomColor:css("--pe"+m+"-fill"),
+    lineWidth:1, lastValueVisible:false, priceLineVisible:false, crosshairMarkerVisible:false,
+    autoscaleInfoProvider:()=>null}));
+  W.candle=ch.addCandlestickSeries({upColor:css("--rise"),downColor:css("--fall"),
+    borderUpColor:css("--rise"),borderDownColor:css("--fall"),wickUpColor:css("--rise"),wickDownColor:css("--fall")});
+  W.candle.priceScale().applyOptions({scaleMargins:{top:0.08,bottom:0.25}});
+  W.candleBear=ch.addCandlestickSeries({...bearCandleColors(),lastValueVisible:false,priceLineVisible:false});
+  W.ma20S=ch.addLineSeries({color:css("--stall"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  W.ma50S=ch.addLineSeries({color:css("--ftd"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  W.ma200S=ch.addLineSeries({color:css("--ma200"),lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+  W.vol=ch.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"vol"});
+  W.vol.priceScale().applyOptions({scaleMargins:{top:0.8,bottom:0}});
+  return W;
+}
+function paintIdxChart(W, name){
+  const savedT=P.topMode, savedG=P.ftdGain;
+  applyIdx(name);
+  try{
+    const rows=ALL.data[name];
+    let off=rows.findIndex(r=>r.t>=START);
+    if(off<0) off=Math.max(0, rows.length-SHOW);
+    const shown=rows.slice(off);
+    const a=analyze(rows);
+    ensureBear();
+    const X=extPlotCtx(rows,off,name);
+    const bearOf=r=>r.t<START?X.bear(r.t):!!SP_BEAR_BY_T[r.t];
+    const plot=X.rows.concat(shown);
+    W.extN=X.n; W.extTotal=plot.length; W.lastPlot=plot;
+    const ohlc=r=>({time:r.t,open:r.o,high:r.h,low:r.l,close:r.c});
+    const lastBear=shown.length && bearOf(shown.at(-1));
+    W.candle.setData(plot.filter(r=>!bearOf(r)).map(ohlc));
+    W.candle.applyOptions({lastValueVisible:!lastBear,priceLineVisible:!lastBear});
+    W.candleBear.setData(plot.filter(bearOf).map(ohlc));
+    W.candleBear.applyOptions({...bearCandleColors(),lastValueVisible:!!lastBear,priceLineVisible:!!lastBear});
+    W.vol.setData(plot.map(r=>{
+      const up=r.c>=r.o, bear=bearOf(r);
+      const col=bear?(up?css("--bear-up"):css("--bear-down")):(up?css("--rise"):css("--fall"));
+      return {time:r.t,value:r.v,color:col+"66"};
+    }));
+    W.ma20S.setData(plot.map((r,k)=>({time:r.t,value:k<X.n?X.ma20[k]:a.ma20[off+k-X.n]})).filter(x=>x.value!==null));
+    W.ma50S.setData(plot.map((r,k)=>({time:r.t,value:k<X.n?X.ma50[k]:a.ma50[off+k-X.n]})).filter(x=>x.value!==null));
+    W.ma200S.setData(plot.map((r,k)=>({time:r.t,value:k<X.n?X.ma200[k]:a.ma200[off+k-X.n]})).filter(x=>x.value!==null));
+    W.ma200S.applyOptions({color:css("--ma200")});
+    const m=[];
+    a.dist.filter(d=>d.i>=off).forEach(d=>m.push({time:rows[d.i].t,position:"aboveBar",shape:"arrowDown",
+      color:d.active?css("--dist"):css("--gone"),text:d.active?"D":""}));
+    a.stall.filter(x=>x.i>=off).forEach(s=>m.push({time:rows[s.i].t,position:"aboveBar",shape:"circle",
+      color:css("--stall"),text:s.age<P.expire?"S":""}));
+    a.cycles.forEach(c=>{
+      if(c.top<off) return;
+      m.push({time:rows[c.top].t,position:"belowBar",shape:"square",color:css("--up"),text:"頭部"});
+      if(c.ftd!==null && c.ftd>=off) m.push({time:rows[c.ftd].t,position:"belowBar",shape:"arrowUp",color:css("--ftd"),text:"漲勢"});
+      c.atts.filter(i=>i>=off).forEach(i=>m.push({time:rows[i].t,position:"belowBar",shape:"circle",color:RALLY_COLOR,text:i===c.d1||i===a.att?"反1":""}));
+    });
+    const cycTops=new Set(a.cycles.map(c=>c.top));
+    a.allTops.filter(x=>!cycTops.has(x.i) && x.i>=off).forEach(x=>m.push({time:rows[x.i].t,position:"belowBar",shape:"square",color:css("--gone"),text:"頭"}));
+    if(ALL && ALL.data && ALL.data["S&P 500"] && ALL.data["Nasdaq"]){
+      const spRows=ALL.data["S&P 500"];
+      const t0=shown.length?shown[0].t:START;
+      rotation(fullIdx(spRows),true,true,true).log.forEach(x=>{
+        const t=spRows[x.i].t;
+        if(t<t0) return;
+        const mk=rotKlineMarker(x,t);
+        if(mk) m.push(mk);
+      });
+    }
+    if(name==="Nasdaq" && ALL && ALL.data && ALL.data["S&P 500"]){
+      const spRows=ALL.data["S&P 500"], t0=shown.length?shown[0].t:START;
+      directLev2Minus(fullIdx(spRows)).shorts.forEach(tr=>{
+        const te=spRows[tr.e].t;
+        if(te>=t0) m.push({time:te,position:"aboveBar",shape:"square",color:css("--short"),text:tr.kind==="A"?"做空A":"做空"});
+        if(!tr.open){ const tx=spRows[tr.xe].t; if(tx>=t0) m.push({time:tx,position:"aboveBar",shape:"circle",color:css("--short"),text:"空單出場"}); }
+      });
+    }
+    X.mk.forEach(x=>m.push(x));
+    m.sort((x,y)=>x.time<y.time?-1:1);
+    W.candle.setMarkers(m.filter(x=>!bearOf({t:x.time})));
+    W.candleBear.setMarkers(m.filter(x=>!!bearOf({t:x.time})));
+    if(W.peSeries) applyPeOnWidget(W, plot);
+  } finally {
+    P.topMode=savedT; P.ftdGain=savedG;
+  }
+}
+function fitIdxDefault(W){
+  const ts=W.chart.timeScale(); ts.fitContent();
+  if(W.extN && W.extTotal>W.extN+1) ts.setVisibleLogicalRange({from:W.extN,to:W.extTotal-1});
+}
+let gK=null, gKSyncing=false;
+function bindGoldKSync(){
+  if(!gK || !dchart || gK.synced) return;
+  const list=[dchart, gK.sp.chart, gK.nq.chart];
+  list.forEach(c=>{
+    c.timeScale().subscribeVisibleTimeRangeChange(range=>{
+      if(gKSyncing || !range || range.from==null || range.to==null) return;
+      gKSyncing=true;
+      try{ list.forEach(o=>{ if(o!==c){ try{ o.timeScale().setVisibleRange(range); }catch(e){} } }); }
+      finally{ gKSyncing=false; }
+    });
+  });
+  gK.synced=true;
+}
+function ensureGoldK(){
+  if(gK) return gK;
+  gK={
+    sp:makeIdxWidget(document.getElementById("gSpChart"), true),
+    nq:makeIdxWidget(document.getElementById("gNqChart"), false)
+  };
+  bindGoldKSync();
+  return gK;
+}
+function paintGoldK(reset){
+  const W=ensureGoldK();
+  bindGoldKSync();
+  paintIdxChart(W.sp, "S&P 500");
+  paintIdxChart(W.nq, "Nasdaq");
+  if(reset || !W.fitted){
+    if(dchart) dchart.timeScale().fitContent();
+    const range=dchart && dchart.timeScale().getVisibleRange();
+    [W.sp, W.nq].forEach(x=>{
+      if(range){ try{ x.chart.timeScale().setVisibleRange(range); }catch(e){ fitIdxDefault(x); } }
+      else fitIdxDefault(x);
+    });
+    W.fitted=true;
+  }
 }
 
 function render(){
@@ -1293,7 +1448,7 @@ function longHistory(){
     const bF=fullIdx(msp);
     LH_CACHE={sp:msp, bF, hs:holdStats(msp,bF), hn:holdStats(mnq,bF),
       one:rotation(bF,true,true,true), two:lev2Overlay(bF), d21:direct2xB21(bF),
-      dl2:directLev2(bF), dlo:dl2Overlay(bF), dm:directLev2Minus(bF)};
+      dl2:directLev2(bF), dlo:dl2Overlay(bF), dlm:dl2Overlay(bF,true), dm:directLev2Minus(bF)};
   } finally {
     [ALL,FROM,SP_BEAR,SP_BEAR_BY_T,SP_SMA200,ROT_EV,STRAT_CACHE,LEV2_CACHE,B21_CACHE,MA60C_CACHE,MA60C_PAUSE_CACHE,D21_CACHE,DL2_CACHE,DL2O_CACHE]=sv;
   }
@@ -2244,22 +2399,23 @@ function renderDl2(){
     const o={lineWidth:2,priceLineVisible:false};
     dSeg.opts={s:{...o,color:"#1a73e8"}, n:{...o,color:css("--ftd")}, lev:{...o,color:css("--dl2-line"),lineWidth:3}};
   }
-  const mkHold=sw=>sw.filter(s=>s.i>=pF && s.to!=="PSQ" && s.act!=="shortx").map(s=>{
+  // 每年重新起算圖：與年報酬表同一份 1999 年起訊號（LH）。每年以前一年最後一個收盤 = 100，各年之間不相連。起算日選單不改這張圖。
+  const L=longHistory(), lsp=L.sp, lbF=L.bF, lpF=lsp.findIndex(r=>r.t>=LH_FROM), dlm=L.dlm;
+  const mkHold=sw=>sw.filter(s=>s.i>=lpF && s.to!=="PSQ" && s.act!=="shortx").map(s=>{
     const st=lev2MarkStyle(s);
-    return {time:sp[s.i].t, position:st.pos, shape:st.shape, color:st.color, text:s.text};
+    return {time:lsp[s.i].t, position:st.pos, shape:st.shape, color:st.color, text:s.text};
   });
   const mkShort=trs=>{
     const out=[];
     trs.forEach(tr=>{
-      if(tr.e>=pF) out.push({time:sp[tr.e].t, position:"belowBar", shape:"square", color:css("--short"), text:tr.kind==="A"?"做空A":"做空"});
-      if(!tr.open && tr.xe>=pF) out.push({time:sp[tr.xe].t, position:"aboveBar", shape:"circle", color:css("--short"), text:"空單出場"});
+      if(tr.e>=lpF) out.push({time:lsp[tr.e].t, position:"belowBar", shape:"square", color:css("--short"), text:tr.kind==="A"?"做空A":"做空"});
+      if(!tr.open && tr.xe>=lpF) out.push({time:lsp[tr.xe].t, position:"aboveBar", shape:"circle", color:css("--short"), text:"空單出場"});
     });
     return out;
   };
-  // 每年年初從 100 重新起算（以前一年最後一個收盤為基準），各年之間不相連
-  setYearSegs(dchart, dSeg.s, yearResetSegments(sp,i=>sp[i].c,pF,bF), dSeg.opts.s);
-  setYearSegs(dchart, dSeg.n, yearResetSegments(sp,i=>dl5.nq[i],pF,bF), dSeg.opts.n);
-  setYearSegs(dchart, dSeg.lev, yearResetSegments(sp,i=>dl5.vals[i-bF],pF,bF), dSeg.opts.lev, mkHold(dl5.switches).concat(mkShort(dl5.shorts)).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0));
+  setYearSegs(dchart, dSeg.s, yearResetSegments(lsp,i=>lsp[i].c,lpF,lbF), dSeg.opts.s);
+  setYearSegs(dchart, dSeg.n, yearResetSegments(lsp,i=>dlm.nq[i],lpF,lbF), dSeg.opts.n);
+  setYearSegs(dchart, dSeg.lev, yearResetSegments(lsp,i=>dlm.vals[i-lbF],lpF,lbF), dSeg.opts.lev, mkHold(dlm.switches).concat(mkShort(dlm.shorts)).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0));
   dchart.timeScale().fitContent();
   const last=dl5.switches.at(-1);
   const posNow=dl5.hold || (last?last.to:cashWord());
@@ -2301,6 +2457,7 @@ function renderDl2(){
   }).join("") || '<tr><td colspan="8" style="text-align:center;color:var(--mute)">起算日以來沒有做空</td></tr>';
   document.getElementById("dshCap").textContent=`做空區間（${BL} 以來 ${shAll.length} 段）`;
   renderYearsLH("dlyears",["spHold","nqHold","one","dm"],"dlo");
+  paintGoldK(false);
 }
 
 let bchart=null, bSeg={s:[],n:[],best:[],lev:[],b21:[],d21:[]};
