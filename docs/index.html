@@ -189,6 +189,17 @@ h2{font-size:16px;margin:22px 0 8px}
 <footer id="visitFoot" class="site-foot" hidden></footer>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
+const ATH_WIN=504;
+function athMax(rows){
+  const n=rows.length, out=new Array(n), q=[]; let h=0;
+  for(let i=0;i<n;i++){
+    out[i]=h<q.length?rows[q[h]].c:-Infinity;
+    while(q.length>h && rows[q[q.length-1]].c<=rows[i].c) q.pop();
+    q.push(i);
+    while(q[h]<=i-ATH_WIN) h++;
+  }
+  return out;
+}
 const P = {drop:0.2, stallMax:0.4, stallPos:50, expire:25, rally:5, distN:6, below50:true, ftdGain:1.25, ftdMax:15, ftdAth:true, topMode:"dist"};
 const TOP_DEFAULT = {"S&P 500":"dist", "Nasdaq":"any"};  // 各指數的頭部確立條件預設
 const FTD_DEFAULT = {"S&P 500":0.8, "Nasdaq":1.25};  // 各指數的漲勢確立漲幅門檻預設（%）
@@ -253,7 +264,7 @@ function indexStopStrategy(rows, a){
   const n=rows.length;
   const ftd=new Set(a.cycles.filter(c=>c.ftd!==null).map(c=>c.ftd));
   const top=new Set(a.cycles.map(c=>c.top));
-  const pmax=[]; { let m=-Infinity; rows.forEach((r,i)=>{pmax[i]=m; m=Math.max(m,r.c);}); }
+  const pmax=athMax(rows);
   let holding=true, prot=null, scanOn=false, att=null;
   const log=[], inpos=new Array(n).fill(false);
   inpos[0]=true;
@@ -529,7 +540,7 @@ function analyze(rows){
   const cnt=t=>res.dist.reduce((s,d)=>s+(d.i>lastFtd && d.i<=t && t<d.e ? 1:0),0);
   let cur=null;  // 目前的修正週期
   const newAtt=t=>{ if(cur) cur.atts.push(t); return {d1:t,low:Math.min(rows[t].l,rows[t-1].l)}; };  // 反彈第一天（每次重新起算都記下來）
-  const pmax=[]; { let m=-Infinity; rows.forEach((r,i)=>{pmax[i]=m; m=Math.max(m,r.c);}); }
+  const pmax=athMax(rows);
   const sma=len=>rows.map((_,i)=>{ if(i<len-1) return null; let s=0; for(let k=i-len+1;k<=i;k++) s+=rows[k].c; return s/len; });
   res.ma20=sma(20); res.ma50=sma(50); res.ma200=sma(200);
   const sig=t=>{
@@ -982,7 +993,7 @@ function rotEvents(){
   const nqMap={}; nqRows.forEach(r=>nqMap[r.t]=r.c);
   const nq=sp.map(r=>nqMap[r.t]!==undefined?nqMap[r.t]:null);
   for(let i=0;i<n;i++) if(nq[i]===null) nq[i]=i>0?nq[i-1]:nqRows[0].c;
-  const pmaxSp=[]; { let m=-Infinity; sp.forEach((r,i)=>{pmaxSp[i]=m; m=Math.max(m,r.c);}); }
+  const pmaxSp=athMax(sp);
   const saved=P.topMode, savedG=P.ftdGain;
   applyIdx("S&P 500"); const a=analyze(sp);
   applyIdx("Nasdaq"); const b=analyze(nqRows);
@@ -1201,12 +1212,12 @@ function nextFtdCond(rows, d1, opts){
   const last=rows[n-1], gain=opts.ftdGain;
   if(gain==null || last.v==null) return "";
   const thresh=last.c*(1+gain/100);
-  let ath=-Infinity; for(let i=0;i<n;i++) ath=Math.max(ath, rows[i].c);
+  let ath=-Infinity; for(let i=Math.max(0,n-ATH_WIN);i<n;i++) ath=Math.max(ath, rows[i].c);
   const low=(opts.low!=null)?opts.low:Math.min(rows[d1].l, rows[d1-1].l);
   const gainTxt=String(gain);
   const verb=isFast?"快速買回":"漲勢確立";
   let s=`下一個交易日要${verb}，需同時符合：收盤在 ${thresh.toFixed(2)} 以上（比前一天收盤 ${last.c.toFixed(2)} 漲 ${gainTxt}%）`;
-  if(opts.ftdAth!==false && P.ftdAth) s+=`，或收盤創歷史新高（${ath.toFixed(2)} 以上）`;
+  if(opts.ftdAth!==false && P.ftdAth) s+=`，或收盤創 2 年新高（${ath.toFixed(2)} 以上）`;
   s+=`；成交量大於前一天的 ${(last.v/1e8).toFixed(2)} 億股；盤中沒有跌破反彈低點 ${low.toFixed(2)}（跌破的話，反彈重新起算）。`;
   if(opts.noChasePx!=null) s+=`另外，快速買回當天那斯達克收盤不得高于 ${opts.noChasePx.toFixed(2)}（官方確立不受此限）。`;
   return s;
@@ -2664,7 +2675,7 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
     l.appendChild(v);pr.appendChild(l); return v;
   };
   FIELDS.forEach(([k,label])=>{ const v=addVal(label,P[k]); if(k==="ftdGain") ftdGainEl=v; });
-  [["ftdAth","收盤創歷史新高也算大漲"],["below50","出貨日頭部需收盤跌破 MA50"]].forEach(([k,label])=>addVal(label,P[k]?"是":"否"));
+  [["ftdAth","收盤創 2 年新高也算大漲"],["below50","出貨日頭部需收盤跌破 MA50"]].forEach(([k,label])=>addVal(label,P[k]?"是":"否"));
   topModeEl=addVal("頭部確立條件", TOP_LABEL[P.topMode]||P.topMode);
   { // 起算日只有一個（BASE_DATE），指數分頁和策略分頁的日期欄位互相同步
     const inps=[...document.querySelectorAll(".baseDate")], msgs=[...document.querySelectorAll(".baseMsg")], sp0=d.data[current];
