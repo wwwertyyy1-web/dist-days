@@ -7,8 +7,8 @@
 <title>美股大盤進出策略</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212.2%22%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%224.6%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F3D05A%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.3%2C11.6%20C20.1%2C9.5%2018.3%2C8.3%2016%2C8.3%20C13.5%2C8.3%2011.9%2C9.6%2011.9%2C11.5%20C11.9%2C13.2%2013.3%2C14%2016%2C14.85%20C18.7%2C15.7%2020.1%2C16.65%2020.1%2C18.55%20C20.1%2C20.6%2018.2%2C21.9%2016%2C21.9%20C13.6%2C21.9%2011.8%2C20.55%2011.7%2C18.5%22%2F%3E%3Cpath%20d%3D%22M16%2C6.6%20V25.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--d21-line:#8e44ad;--dl2-line:#be185d;--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--b21-line:#0f766e;--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9;--pe12-fill:rgba(40,140,80,.15);--pe12-line:rgba(28,110,65,.7);--pe15-fill:rgba(110,170,55,.14);--pe15-line:rgba(80,130,35,.7);--pe18-fill:rgba(200,185,45,.15);--pe18-line:rgba(170,150,20,.75);--pe21-fill:rgba(220,155,45,.15);--pe21-line:rgba(200,130,20,.75);--pe24-fill:rgba(220,110,50,.13);--pe24-line:rgba(200,90,35,.75);--pe27-fill:rgba(190,70,70,.12);--pe27-line:rgba(175,55,55,.75);}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--d21-line:#d29bff;--dl2-line:#fb7185;--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--b21-line:#2dd4bf;--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff;--pe12-fill:rgba(50,170,100,.20);--pe12-line:rgba(90,210,140,.75);--pe15-fill:rgba(130,190,70,.18);--pe15-line:rgba(150,210,90,.75);--pe18-fill:rgba(210,195,70,.18);--pe18-line:rgba(230,210,90,.8);--pe21-fill:rgba(230,165,70,.18);--pe21-line:rgba(255,180,80,.8);--pe24-fill:rgba(230,120,70,.16);--pe24-line:rgba(255,140,90,.8);--pe27-fill:rgba(200,80,80,.15);--pe27-line:rgba(255,120,120,.8);}}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b2430;--mute:#6b7685;--line:#dde1e7;--up:#d6322e;--down:#1f9d62;--rise:#1f9d62;--fall:#d6322e;--dist:#5b3fd1;--stall:#e08a00;--gone:#a7aeb9;--ftd:#0a7ea4;--d21-line:#8e44ad;--dl2-line:#be185d;--stop-line:#d6338a;--lev2-line:#c2410c;--lev2-band:rgba(194,65,12,.16);--b21-line:#0f766e;--bear-up:#8b9098;--bear-up-border:#6f747c;--bear-down:#161616;--bear-down-border:#161616;--ma200:#8b22c9;--short:#0f766e;--pe12-fill:rgba(40,140,80,.15);--pe12-line:rgba(28,110,65,.7);--pe15-fill:rgba(110,170,55,.14);--pe15-line:rgba(80,130,35,.7);--pe18-fill:rgba(200,185,45,.15);--pe18-line:rgba(170,150,20,.75);--pe21-fill:rgba(220,155,45,.15);--pe21-line:rgba(200,130,20,.75);--pe24-fill:rgba(220,110,50,.13);--pe24-line:rgba(200,90,35,.75);--pe27-fill:rgba(190,70,70,.12);--pe27-line:rgba(175,55,55,.75);}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6e9ee;--mute:#8b95a3;--line:#2b3340;--up:#ef5350;--down:#34b57a;--rise:#34b57a;--fall:#ef5350;--dist:#9a85ff;--stall:#f0a030;--gone:#5b6573;--ftd:#4cc3ff;--d21-line:#d29bff;--dl2-line:#fb7185;--stop-line:#f472b6;--lev2-line:#fb923c;--lev2-band:rgba(251,146,60,.20);--b21-line:#2dd4bf;--bear-up:#b8bcc4;--bear-up-border:#d5d8de;--bear-down:#111;--bear-down-border:#d5d8de;--ma200:#e0aaff;--short:#2dd4bf;--pe12-fill:rgba(50,170,100,.20);--pe12-line:rgba(90,210,140,.75);--pe15-fill:rgba(130,190,70,.18);--pe15-line:rgba(150,210,90,.75);--pe18-fill:rgba(210,195,70,.18);--pe18-line:rgba(230,210,90,.8);--pe21-fill:rgba(230,165,70,.18);--pe21-line:rgba(255,180,80,.8);--pe24-fill:rgba(230,120,70,.16);--pe24-line:rgba(255,140,90,.8);--pe27-fill:rgba(200,80,80,.15);--pe27-line:rgba(255,120,120,.8);}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
@@ -85,6 +85,7 @@ h2{font-size:16px;margin:22px 0 8px}
     <span><b style="color:var(--fall)">●</b> 停損</span>
     <span><b style="color:#ffbf00">▼</b> 出場（頭部確立）</span>
     <span><b style="color:var(--ma200)">■</b> 200日出場</span>
+    <span id="legShort" style="display:none"><b style="color:var(--short)">■</b> 做空　<b style="color:var(--short)">●</b> 空單出場</span>
     <span><i style="background:var(--stall)"></i>MA20</span>
     <span><i style="background:var(--ftd)"></i>MA50</span>
     <span><i style="background:var(--ma200)"></i>200 日均線（紫）</span>
@@ -152,6 +153,8 @@ h2{font-size:16px;margin:22px 0 8px}
       <span><b style="color:#7ab8ff">▼</b> VOO</span>
       <span id="dllegCash"><b style="color:#ff6b6b">▼</b> 換成 BOXX</span>
       <span id="dllegStop"><b style="color:#ff6b6b">▼</b> 停損換成<span class="cashWord"> BOXX</span></span>
+      <span><b style="color:var(--short)">■</b> 做空</span>
+      <span><b style="color:var(--short)">●</b> 空單出場</span>
     </div>
     <h2>黃金策略結果</h2>
     <div id="dlsum" style="font-size:14px;margin:-2px 0 8px">起算日 <input type="date" class="baseDate" value="2025-01-01" aria-label="黃金策略起算日" style="font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)"> <span class="baseMsg" style="color:var(--down);font-size:13px"></span><div id="dlsumA" style="margin-top:4px"></div><div id="dlsumB"></div></div>
@@ -594,6 +597,15 @@ function render(){
       if(t<t0) return;
       const mk=rotKlineMarker(x,t);
       if(mk) m.push(mk);
+    });
+  }
+  { const lg=document.getElementById("legShort"); if(lg) lg.style.display=(current==="Nasdaq")?"":"none"; }
+  if(current==="Nasdaq" && ALL && ALL.data && ALL.data["S&P 500"]){
+    const spRows=ALL.data["S&P 500"], t0=shown.length?shown[0].t:START;
+    directLev2Minus(fullIdx(spRows)).shorts.forEach(tr=>{
+      const te=spRows[tr.e].t;
+      if(te>=t0) m.push({time:te,position:"aboveBar",shape:"square",color:css("--short"),text:"做空"});
+      if(!tr.open){ const tx=spRows[tr.xe].t; if(tx>=t0) m.push({time:tx,position:"aboveBar",shape:"circle",color:css("--short"),text:"空單出場"}); }
     });
   }
   m.sort((x,y)=>x.time<y.time?-1:1);
@@ -1059,7 +1071,8 @@ function bestStatusItems(res, opts){
     const posNow=opts.posNow || cashNm;
     const sw=opts.lastSwitch;
     const swTxt=sw?`${sp[sw.i].t} ${sw.why}，`:why;
-    if(posNow===cashNm || res.state==="cash") pos=`${swTxt||why}目前空手（持有 ${cashNm}）`;
+    if(posNow==="PSQ") pos=`${swTxt||why}目前持有 PSQ（做空 1 倍那斯達克）`;
+    else if(posNow===cashNm || res.state==="cash") pos=`${swTxt||why}目前空手（持有 ${cashNm}）`;
     else if(posNow==="VOO") pos=`${swTxt||why}目前持有 VOO`;
     else if(posNow==="QLD") pos=opts.dl2?`${swTxt||why}目前持有 QLD（2 倍）${protStatusText(res.prot,true)}。隔日若 RSI14 超過 75，則改回 QQQ`:`${swTxt||why}目前持有 QLD（2 倍）${protStatusText(res.prot,true)}。隔日若那斯達克收盤跌破 200 日線、200 日線近 20 日漲幅不再大於 1%，或 RSI14 超過 75，則改回 QQQ`;
     else if(posNow==="QQQ") pos=opts.dl2?`${swTxt||why}目前持有 QQQ（1 倍）${protStatusText(res.prot,true)}。RSI14 回到 65 以下，隔日才改持 QLD`:`${swTxt||why}目前持有 QQQ（1 倍）${protStatusText(res.prot,true)}。需前一日收盤同時滿足收盤在 200 日線上、200 日線近 20 日上漲超過 1%、RSI14 不超過 65，隔日才改持 QLD`;
@@ -1075,6 +1088,14 @@ function bestStatusItems(res, opts){
     pos="目前持有 S&P 500 100%（尚未出現訊號）";
   }
   const items=[bearRegimeItem(), pos];
+  if(opts.short){
+    const so=opts.short.open;
+    if(so){
+      items.push(`空單進場 ${sp[so.e].t}，目前空單損益 ${pctTxt(so.ret)}${so.pendingExit?"；出場條件已成立，下一個交易日收盤出場":""}`);
+    }else if(opts.short.pending){
+      items.push(`${sp[sp.length-1].t} 停損，下一個交易日收盤做空 PSQ`);
+    }
+  }
   if(opts.dl2 && res.lockOn){
     const trig=(res.lockLog||[]).filter(e=>e.ev==="trigger").at(-1);
     const t=trig?`${sp[trig.i].t} 停損後`:"停損後";
@@ -1665,6 +1686,49 @@ function nqVol20(nq){
 }
 // 直接進場2倍(MINUS)：與直接進場2倍槓桿完全相同，只是原本持有 2 倍的日子，若前一日收盤算出的那斯達克 20 日年化波動高於 30%，當天改用 1 倍。
 const DM_VOL_MAX=30;
+const SHORT_SL=0.08, SHORT_MAX_HOLD=60, SHORT_RSI_THR=10;
+function shortExitWhy(tr){
+  return {bottom:"RSI(2) 跌破 10 後回到 10 以上，隔日收盤出場", sl:"收盤較進場價上漲 8%，隔日收盤停損", mh:"持有滿 60 個交易日", long_reentry:"多方重新進場", end:"持有中"}[tr.why]||tr.why;
+}
+const pctTxt=x=>(x>=0?"+":"")+(x*100).toFixed(2)+"%";
+// 黃金策略的做空：多方停損日隔天收盤做空 1 倍那斯達克（以 PSQ 近似，每年 0.95%），只取代空手部位
+function goldShorts(log, stateAm, nq, n, base){
+  const rsi=wilderRsi(nq,2);
+  const stops=new Set(log.filter(e=>e.act==="stop").map(e=>e.i));
+  const trades=[]; let free=0;
+  for(let i=base;i<n-1;i++){
+    if(!stops.has(i) || i<free) continue;
+    if(stateAm[i+1]!=="cash") continue;
+    const e=i+1, pe=nq[e];
+    let seen=(rsi[e]!=null && rsi[e]<SHORT_RSI_THR);
+    let xi=-1, why="end", lagged=false, open=false;
+    for(let j=e+1;j<n;j++){
+      let trig=false, w=null;
+      if(nq[j]/pe-1>=SHORT_SL){ trig=true; w="sl"; }
+      const r=rsi[j], r1=rsi[j-1];
+      if(r!=null){
+        if(!trig && seen && r>=SHORT_RSI_THR && r1!=null && r1<SHORT_RSI_THR){ trig=true; w="bottom"; }
+        if(r<SHORT_RSI_THR) seen=true;
+      }
+      const stAfterJ=(j+1<n)?stateAm[j+1]:stateAm[j];
+      if(!trig && stAfterJ!=="cash"){ trig=true; w="long_reentry"; }
+      if(j-e>=SHORT_MAX_HOLD){ xi=j; why="mh"; lagged=false; break; }
+      if(trig){ xi=j; why=w; lagged=true; break; }
+    }
+    if(xi<0){ xi=n-1; why="end"; lagged=false; open=true; }
+    let pendingExit=false;
+    if(lagged){ if(xi+1>n-1){ open=true; pendingExit=true; } xi=Math.min(xi+1,n-1); }
+    let w=1, xe=e;
+    for(let k=e+1;k<=xi;k++){
+      if(stateAm[k]!=="cash") continue;
+      w*=1+(-(nq[k]/nq[k-1]-1)-LEV2_FEE_DAILY);
+      xe=k;
+    }
+    trades.push({sig_i:i, e, x:xi, xe, why, open, pendingExit, ret:w-1, hold:xi-e});
+    free=xi+1;
+  }
+  return trades;
+}
 function directLev2Minus(base){ return directLev2(base,true); }
 function directLev2(base,minus){
   const ck=minus?base+"m":base;
@@ -1690,17 +1754,21 @@ function directLev2(base,minus){
       mask[t]=in2x; was=holding;
     }
   }
+  const shorts=minus?goldShorts(one.log, stateAm, nq, n, base):[];
+  const shortOn=new Array(n).fill(false);
+  shorts.forEach(tr=>{ for(let k=tr.e+1;k<=tr.x;k++){ if(stateAm[k]==="cash") shortOn[k]=true; } });
   const vals=[1];
   let w=1, st="init", n2=0;
   for(let i=base+1;i<n;i++){
     const rOne=one.vals[i-base]/one.vals[i-base-1]-1;
     let r=rOne;
     if(st==="N" && mask[i-1] && !(minus && vol[i-1]!=null && vol[i-1]>DM_VOL_MAX)){ r=2*(nq[i]/nq[i-1]-1)-LEV2_FEE_DAILY; n2++; }
+    if(shortOn[i]) r=-(nq[i]/nq[i-1]-1)-LEV2_FEE_DAILY;
     w*=(1+r); vals.push(w);
     st=nextSt(st,byI[i]);
   }
   let pk=0, dd=0; vals.forEach(x=>{ pk=Math.max(pk,x); dd=Math.min(dd,x/pk-1); });
-  return DL2_CACHE[ck]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, n2, mask, exitWhy};
+  return DL2_CACHE[ck]={vals, ret:(vals.at(-1)-1)*100, dd:dd*100, n2, mask, exitWhy, shorts, shortOn};
 }
 
 function smaArr(arr,w){
@@ -1874,6 +1942,7 @@ function lev2MarkStyle(s){
   return {color:"#ff6b6b", shape:"arrowDown", pos:"aboveBar"};
 }
 function lev2HoldColor(name){
+  if(name==="PSQ") return css("--short");
   if(name==="QLD") return "#ffa040";
   if(name==="QQQ") return "#4cc3ff";
   if(name==="VOO") return "#7ab8ff";
@@ -1957,6 +2026,15 @@ function dl2Overlay(base, minus){
   const sp=ALL.data["S&P 500"], nq=one.nq, n=sp.length, mask=d.mask, exitWhy=d.exitWhy;
   const vol=minus?nqVol20(nq):null;
   const isTwo=(i)=>mask[i] && !(minus && vol && vol[i]!=null && vol[i]>DM_VOL_MAX);
+  const shorts=d.shorts||[];
+  const shortHeld=new Array(n).fill(false), shortEndAt={};
+  shorts.forEach(tr=>{
+    const last=tr.open?n-1:tr.xe-1;
+    for(let i=tr.e;i<=last;i++) shortHeld[i]=true;
+    if(!tr.open) shortEndAt[tr.xe]=tr;
+  });
+  const lastEv=one.log.at(-1);
+  const pendingShort=!!(minus && lastEv && lastEv.act==="stop" && lastEv.i===n-1 && !shorts.some(t=>t.open));
   const byI={}; one.log.forEach(e=>{ byI[e.i]=e; });
   const nextSt=(st,e)=>e?(e.act==="nq"?"N":e.act==="sp"?"S":(e.act==="cash"||e.act==="stop")?"cash":st):st;
   const eps=[];
@@ -1984,7 +2062,7 @@ function dl2Overlay(base, minus){
   }
   const cashNm=cashWord();
   const instOf=(stNow,i)=>{
-    if(stNow==="cash") return cashNm;
+    if(stNow==="cash") return shortHeld[i]?"PSQ":cashNm;
     if(stNow==="S"||stNow==="init") return "VOO";
     return isTwo(i)?"QLD":"QQQ";
   };
@@ -1996,7 +2074,12 @@ function dl2Overlay(base, minus){
     const next=instOf(st2,i);
     if(next===held) continue;
     let why, act, text=next;
-    if(e && e.act==="stop"){
+    const exTr=shortEndAt[i];
+    if(next==="PSQ"){
+      why="停損後隔日收盤做空 1 倍那斯達克，改持 PSQ"; act="short"; text="做空";
+    }else if(held==="PSQ" && !e && exTr){
+      why=`空單出場：${shortExitWhy(exTr)}（空單 ${pctTxt(exTr.ret)}），改持 ${next}`; act="shortx"; text="空單出場";
+    }else if(e && e.act==="stop"){
       why=`${e.why}（確立日 ${e.ftdDate}，${e.stopDd.toFixed(2)}%）`;
       act="stop"; text="停損";
     }else if(e && (e.act==="cash"||e.act==="sp"||e.act==="nq")){
@@ -2012,6 +2095,7 @@ function dl2Overlay(base, minus){
     }else{
       why="部位切換"; act="hold";
     }
+    if(held==="PSQ" && e && exTr) why+=`，空單平倉（空單 ${pctTxt(exTr.ret)}）`;
     switches.push({i,from:held,to:next,why,act,text,v:d.vals[i-base]});
     held=next;
   }
@@ -2019,7 +2103,8 @@ function dl2Overlay(base, minus){
   const d2=eps.reduce((a,e)=>a+e.days,0);
   return DL2O_CACHE[ck]={
     vals:d.vals, log:one.log, nq, mask, eps, switches, hold:held, state:one.state,
-    ret:d.ret, dd:d.dd, sw:one.sw, stopN:one.stopN, epN:eps.length, epDays:d2, wr1, one
+    ret:d.ret, dd:d.dd, sw:one.sw, stopN:one.stopN, epN:eps.length, epDays:d2, wr1, one,
+    shorts, shortHeld, pendingShort
   };
 }
 
@@ -2054,21 +2139,35 @@ function renderDl2(){
   dN.setData(sp.slice(pF).map((r,k)=>({time:r.t,value:dl5.nq[pF+k]/dl5.nq[bF]*100})));
   dBest.setData(one5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
   dLev.setData(dl5.vals.map((v,k)=>({time:sp[bF+k].t,value:v*100})).slice(pF-bF));
-  const mkHold=sw=>sw.filter(s=>s.i>=pF).map(s=>{
+  const mkHold=sw=>sw.filter(s=>s.i>=pF && s.to!=="PSQ" && s.act!=="shortx").map(s=>{
     const st=lev2MarkStyle(s);
     return {time:sp[s.i].t, position:st.pos, shape:st.shape, color:st.color, text:s.text};
   });
-  dLev.setMarkers(mkHold(dl5.switches));
+  const mkShort=trs=>{
+    const out=[];
+    trs.forEach(tr=>{
+      if(tr.e>=pF) out.push({time:sp[tr.e].t, position:"belowBar", shape:"square", color:css("--short"), text:"做空"});
+      if(!tr.open && tr.xe>=pF) out.push({time:sp[tr.xe].t, position:"aboveBar", shape:"circle", color:css("--short"), text:"空單出場"});
+    });
+    return out;
+  };
+  dLev.setMarkers(mkHold(dl5.switches).concat(mkShort(dl5.shorts)).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0));
   dchart.timeScale().fitContent();
   const last=dl5.switches.at(-1);
   const posNow=dl5.hold || (last?last.to:cashWord());
-  document.getElementById("dlstate").innerHTML=statusHtml(bestStatusItems(dl5.one, {lev2:true, dl2:true, posNow, lastSwitch:last, sp}));
+  document.getElementById("dlstate").innerHTML=statusHtml(bestStatusItems(dl5.one, {lev2:true, dl2:true, posNow, lastSwitch:last, sp, short:{open:dl5.shorts.find(t=>t.open)||null, pending:dl5.pendingShort}}));
   const wrTxt=two=>{
     if(!two.epN) return "尚未出現 2 倍區間";
     const win=two.eps.filter(e=>e.r2>e.r1).length;
     return `2 倍 ${two.epN} 段、共 ${two.epDays} 天，贏過同期 1 倍 ${two.wr1.toFixed(1)}%（${win}/${two.epN}）`;
   };
-  document.getElementById("dlsumA").innerHTML=`<b style="color:var(--dl2-line)">黃金策略</b>：${BL} 至今 ${col(dl25.ret)}（最大回撤 ${dl25.dd.toFixed(2)}%），${FL} ${col(dl5.ret)}（最大回撤 ${dl5.dd.toFixed(2)}%），${wrTxt(dl5)}`;
+  const shortTxt=r=>{
+    const cl=r.shorts.filter(t=>!t.open && t.e>=pF);
+    if(!cl.length) return "";
+    const win=cl.filter(t=>t.ret>0).length;
+    return `，做空 ${cl.length} 筆，勝率 ${(win/cl.length*100).toFixed(1)}%（${win}/${cl.length}）`;
+  };
+  document.getElementById("dlsumA").innerHTML=`<b style="color:var(--dl2-line)">黃金策略</b>：${BL} 至今 ${col(dl25.ret)}（最大回撤 ${dl25.dd.toFixed(2)}%），${FL} ${col(dl5.ret)}（最大回撤 ${dl5.dd.toFixed(2)}%），${wrTxt(dl5)}${shortTxt(dl5)}`;
   document.getElementById("dlsumB").innerHTML=[
     `<b style="color:var(--stop-line)">基本策略</b>：${BL} 至今 ${col(one25.ret)}（最大回撤 ${one25.dd.toFixed(2)}%），${FL} ${col(one5.ret)}（最大回撤 ${one5.dd.toFixed(2)}%），切換 ${one25.sw} 次（停損 ${one25.stopN} 次）／ ${one5.sw} 次（停損 ${one5.stopN} 次）`,
     `單純持有 S&P 500：${BL} 至今 ${col(hs25.ret)}（最大回撤 ${hs25.dd.toFixed(2)}%），${FL} ${col(hs5.ret)}（最大回撤 ${hs5.dd.toFixed(2)}%）`,
@@ -2076,7 +2175,7 @@ function renderDl2(){
   ].join("<br>");
   document.getElementById("dltable").innerHTML=dl25.switches.slice().reverse().map(x=>{
     const isStop=x.act==="stop";
-    const toLbl=isStop?`${x.to}（停損）`:x.to;
+    const toLbl=isStop?`${x.to}（停損）`:x.act==="short"?`${x.to}（做空）`:x.to;
     const toCell=`<b style="color:${lev2HoldColor(x.to)}">${toLbl}</b>`;
     return `<tr${isStop?' class="stop-row"':''}><td>${sp[x.i].t}</td><td>${x.from}</td><td>${toCell}</td><td>${x.why}</td><td>${sp[x.i].c.toLocaleString()}</td><td>${dl25.nq[x.i].toLocaleString()}</td><td>${(x.v*100).toFixed(1)}</td></tr>`;
   }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--mute)">起算日以來沒有切換</td></tr>';
