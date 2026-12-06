@@ -51,6 +51,18 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}
 #ryears td.best-yr b,#lyears td.best-yr b,#dlyears td.best-yr b,#byears td.best-yr b{position:relative;display:inline-block;z-index:1}
 .b21-star{color:#f5c518}
 #ryears td.best-yr b::before,#lyears td.best-yr b::before,#dlyears td.best-yr b::before,#byears td.best-yr b::before{content:"★";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:1.85em;line-height:1;color:#ffc400;opacity:.4;pointer-events:none;z-index:-1}
+.yr-sharpe{display:block;margin-top:2px;color:var(--mute);font-size:11.5px;font-weight:400;line-height:1.25}
+.sharpe-note{color:var(--mute);font-size:12px;line-height:1.7;margin:10px 0 0}
+.sharpe-note p{margin:0}
+table.year-table{font-size:13.5px}
+table.year-table th,table.year-table td{padding:6px 8px;vertical-align:top}
+table.year-table th:first-child,table.year-table td:first-child{position:sticky;left:0;background:var(--panel);z-index:2}
+@media (max-width:520px){
+  table.year-table{font-size:11.5px}
+  table.year-table th,table.year-table td{padding:5px 4px}
+  table.year-table .yr-sharpe{font-size:10px;margin-top:1px}
+  .sharpe-note{font-size:11px;line-height:1.65}
+}
 h2{font-size:16px;margin:22px 0 8px}
 .hint{color:var(--mute);font-size:13px;margin:-4px 0 8px}
 #note{color:var(--up);font-size:13px;margin-bottom:10px}
@@ -137,10 +149,15 @@ h2{font-size:16px;margin:22px 0 8px}
       <tbody id="rtable"></tbody>
     </table></div>
     <h2>每年報酬</h2>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="year-table">
       <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>基本策略</th><th>黃金策略</th></tr></thead>
       <tbody id="ryears"></tbody>
     </table></div>
+    <div class="sharpe-note"><p>- 小於 1.0：風險報酬比偏低，承擔的波動與獲利不成正比。</p>
+      <p>- 1.0 ～ 2.0：表現良好，多數穩健的多頭策略或優質基金落在這個區間。</p>
+      <p>- 大於 2.0：表現非常優秀（常見於市場中性、套利或中高頻策略）。</p>
+      <p>- 異常高（例如回測大於 4.0 或 5.0）：在低頻策略中通常要高度警惕，極可能是回測出現過度擬合（Overfitting）或未來函數（Look-ahead Bias）的訊號。</p>
+    </div>
   </div>
   <div id="dl2View" style="display:none">
     <div id="dlstate"></div>
@@ -180,10 +197,15 @@ h2{font-size:16px;margin:22px 0 8px}
       <tbody id="dshorts"></tbody>
     </table></div>
     <h2>每年報酬</h2>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="year-table">
       <thead><tr><th>年份</th><th>標普大盤</th><th>那斯達克大盤</th><th>基本策略</th><th>黃金策略</th></tr></thead>
       <tbody id="dlyears"></tbody>
     </table></div>
+    <div class="sharpe-note"><p>- 小於 1.0：風險報酬比偏低，承擔的波動與獲利不成正比。</p>
+      <p>- 1.0 ～ 2.0：表現良好，多數穩健的多頭策略或優質基金落在這個區間。</p>
+      <p>- 大於 2.0：表現非常優秀（常見於市場中性、套利或中高頻策略）。</p>
+      <p>- 異常高（例如回測大於 4.0 或 5.0）：在低頻策略中通常要高度警惕，極可能是回測出現過度擬合（Overfitting）或未來函數（Look-ahead Bias）的訊號。</p>
+    </div>
   </div>
 </main>
 <footer id="visitFoot" class="site-foot" hidden></footer>
@@ -1415,6 +1437,18 @@ function elapsedYears(a,b){
   const p=t=>{const [y,m,d]=t.split("-").map(Number); return Date.UTC(y,m-1,d);};
   return (p(b)-p(a))/(365.25*86400000);
 }
+const SHARPE_MIN_DAYS=20;
+function sharpeRatio(xs){
+  const a=xs.filter(v=>v!=null&&isFinite(v));
+  if(a.length<SHARPE_MIN_DAYS) return null;
+  const n=a.length, mean=a.reduce((s,x)=>s+x,0)/n;
+  let ss=0; for(const x of a){ const d=x-mean; ss+=d*d; }
+  const sd=Math.sqrt(ss/(n-1));
+  if(!(sd>0)) return null;
+  return mean/sd*Math.sqrt(252);
+}
+function fmtSharpe(x){ return (x==null||!isFinite(x))?"—":x.toFixed(2); }
+
 // 每年報酬表底部：不複利累計、算術平均、複利年化（年數用基準日到最後一天的實際經過年數）
 function yearExtraHtml(yRows, keys, totalRets, startT, endT, rowCells, yStar, totalDds){
   const sum={}, mean={}, cagr={}, dd={};
@@ -1457,7 +1491,9 @@ function longHistory(){
     FROM=LH_FROM; SP_BEAR=null; SP_BEAR_BY_T=null; SP_SMA200=null; ROT_EV=null; STRAT_CACHE=null;
     LEV2_CACHE={}; B21_CACHE={}; MA60C_CACHE={}; MA60C_PAUSE_CACHE={}; D21_CACHE={}; DL2_CACHE={}; DL2O_CACHE={};
     const bF=fullIdx(msp);
-    LH_CACHE={sp:msp, bF, hs:holdStats(msp,bF), hn:holdStats(mnq,bF),
+    const legs=cashLegsFor(msp), rf=new Array(msp.length).fill(0);
+    for(let i=1;i<msp.length;i++) rf[i]=cashRet(i,legs.boxx,legs.bil,legs.irx,msp);
+    LH_CACHE={sp:msp, bF, rf, hs:holdStats(msp,bF), hn:holdStats(mnq,bF),
       one:rotation(bF,true,true,true), two:lev2Overlay(bF), d21:direct2xB21(bF),
       dl2:directLev2(bF), dlo:dl2Overlay(bF), dlm:dl2Overlay(bF,true), dm:directLev2Minus(bF)};
   } finally {
@@ -1475,13 +1511,21 @@ function renderYearsLH(elId, keys, dl2Key){
   const lastByYear={};
   for(let i=bF;i<sp.length;i++) lastByYear[+sp[i].t.slice(0,4)]=i;
   const years=Object.keys(lastByYear).map(Number).sort((a,b)=>b-a);
+  const dayRet=(k,i)=>k==="spHold"?sp[i].c/sp[i-1].c-1:k==="nqHold"?L.one.nq[i]/L.one.nq[i-1]-1:S[k].vals[i-bF]/S[k].vals[i-bF-1]-1;
+  const sharpeRange=(k,s,e)=>{
+    if(e-s<SHARPE_MIN_DAYS) return null;
+    const xs=[]; for(let i=s+1;i<=e;i++) xs.push(dayRet(k,i)-L.rf[i]);
+    return sharpeRatio(xs);
+  };
   const yRows=[];
   for(const y of years){
     const end=lastByYear[y], start=lastByYear[y-1];
     if(start==null || end<=start) continue;
     const lastT=sp[end].t;
     const lab=(end===sp.length-1 && lastT.slice(5)!=="12-31")?`${y}（至 ${+lastT.slice(5,7)}/${+lastT.slice(8,10)}）`:String(y);
-    const r={lab}; keys.forEach(k=>{ r[k]=pct(k,start,end); }); yRows.push(r);
+    const r={lab,start,end}; keys.forEach(k=>{ r[k]=pct(k,start,end); });
+    r.sh={}; keys.forEach(k=>{ r.sh[k]=sharpeRange(k,start,end); });
+    yRows.push(r);
   }
   const yStar=r=>{
     const vals=keys.map(k=>r[k]).filter(v=>v!=null&&isFinite(v));
@@ -1491,12 +1535,16 @@ function renderYearsLH(elId, keys, dl2Key){
     return f;
   };
   const cell=(x,on)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}</td>`;
+  const cellSh=(x,on,sh)=>`<td${on?' class="best-yr"':''}>${x==null?"–":col(x)}<div class="yr-sharpe">夏普 ${fmtSharpe(sh)}</div></td>`;
   const rowCells=(r,st)=>keys.map(k=>cell(r[k],st[k])).join("");
+  const rowCellsSh=(r,st)=>keys.map(k=>cellSh(r[k],st[k],r.sh[k])).join("");
   const yTot={spHold:L.hs.ret,nqHold:L.hn.ret}, yDd={spHold:L.hs.dd,nqHold:L.hn.dd};
   ["one","two","dl2","dm","d21"].forEach(k=>{ if(keys.includes(k)){ yTot[k]=S[k].ret; yDd[k]=S[k].dd; } });
-  document.getElementById(elId).innerHTML = yRows.map(r=>
-    `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
-  ).join("") + `<tr class="total"><td>${(+sp[bF].t.slice(0,4)+1)} 至今</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,keys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
+  const shFull={}; keys.forEach(k=>{ shFull[k]=sharpeRange(k,bF,sp.length-1); });
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML = yRows.map(r=>
+    `<tr><td>${r.lab}</td>${rowCellsSh(r,yStar(r))}</tr>`
+  ).join("") + `<tr class="total"><td>${(+sp[bF].t.slice(0,4)+1)} 至今</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,keys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd) + `<tr class="summary"><td>全期</td>${keys.map(k=>`<td>${fmtSharpe(shFull[k])}</td>`).join("")}</tr>`;
 }
 
 function renderRot(){
@@ -2621,7 +2669,8 @@ function renderB21(){
   const rowCells=(r,st)=>`${cell(r.spHold,st.spHold)}${cell(r.nqHold,st.nqHold)}${cell(r.one,st.one)}${cell(r.two,st.two)}${cell(r.dl2,st.dl2)}${cell(r.b21,st.b21)}${cell(r.d21,st.d21)}`;
   const yTot={spHold:hs5.ret,nqHold:hn5.ret,one:one5.ret,two:two5.ret,dl2:dl2_5.ret,b21:b21_5.ret,d21:d21_5.ret};
   const yDd={spHold:hs5.dd,nqHold:hn5.dd,one:one5.dd,two:two5.dd,dl2:dl2_5.dd,b21:b21_5.dd,d21:d21_5.dd};
-  document.getElementById("byears").innerHTML = yRows.map(r=>
+  const bEl=document.getElementById("byears"); if(!bEl) return;
+  bEl.innerHTML = yRows.map(r=>
     `<tr><td>${r.lab}</td>${rowCells(r,yStar(r))}</tr>`
   ).join("") + `<tr class="total"><td>${FL}</td>${rowCells(yTot,yStar(yTot))}</tr>` + yearExtraHtml(yRows,yKeys,yTot,sp[bF].t,sp[sp.length-1].t,rowCells,yStar,yDd);
 }
